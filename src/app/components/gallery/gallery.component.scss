@@ -1,0 +1,24 @@
+$grid-gap: 2rem;
+
+.gallery-grid {
+  display: grid;
+  margin: auto;
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
+  padding-inline: $grid-gap;
+  padding-bottom: calc($grid-gap * 2);
+  grid-gap: 1rem;
+
+  :nth-child(3n + 1).spinner-container {
+    margin-top: 6rem;
+  }
+
+  // mobile view
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+
+    .spinner-container {
+      margin-top: 6rem;
+    }
+  }
+}

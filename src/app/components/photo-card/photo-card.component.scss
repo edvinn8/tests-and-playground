@@ -1,0 +1,24 @@
+$bottom-margin: 2rem;
+
+.image-container {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+
+  .image {
+    width: 100%;
+  }
+}
+
+.favorited {
+  color: var(--mat-sys-surface);
+  font-size: 1.5rem;
+  height: 0;
+  position: absolute;
+  left: calc(100% - $bottom-margin);
+  bottom: $bottom-margin;
+}
+
+.warning {
+  font-size: 3rem;
+}

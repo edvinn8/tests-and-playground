@@ -1,0 +1,17 @@
+@if (!loading) {
+<div class="wrapper py-2">
+  <button class="paylife" mat-flat-button (click)="openAppLink()">
+    PayLife App via JS window.open
+  </button>
+
+  <button class="paylife" mat-flat-button (click)="openAndroidIntent()">
+    PayLife App - Android Intent
+  </button>
+
+  <button class="paylife" mat-flat-button (click)="navigateToApp()">
+    PayLife App via Angular Router
+  </button>
+
+  <a [href]="url" target="_blank">PayLife App link</a>
+</div>
+}

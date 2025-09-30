@@ -1,0 +1,12 @@
+$paylifeThemeColor: #000066;
+
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+button.paylife {
+  background-color: $paylifeThemeColor;
+}

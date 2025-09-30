@@ -1,0 +1,32 @@
+.preview-container {
+  display: grid;
+  place-items: center;
+
+  img {
+    width: 75%;
+  }
+}
+
+.remove-button {
+  background-color: var(--mat-sys-error);
+}
+
+.removed {
+  filter: grayscale(100%);
+  animation: fadeOut 0.5s;
+  opacity: 0.2;
+}
+
+//animate opacity change from 1 to 0.2
+.fade-out {
+  animation: fadeOut 0.5s;
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.2;
+  }
+}

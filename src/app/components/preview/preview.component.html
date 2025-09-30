@@ -1,0 +1,39 @@
+@if (photo$ | async; as photo) {
+<div class="preview-container image">
+  <img
+    [ngClass]="{ removed: !showRemoveButton }"
+    [src]="photo.url"
+    alt="preview-image"
+  />
+</div>
+
+@if (showRemoveButton) {
+<div class="row centered my-2">
+  <button
+    class="remove-button"
+    mat-flat-button
+    (click)="removeFromFavorites(photo.id)"
+  >
+    Remove from favorites
+  </button>
+</div>
+} @else {
+<ng-container *ngTemplateOutlet="backToFavorites"></ng-container>
+} } @else {
+<div class="row centered my-4 py-6">
+  <h3>Photo not found or it is not in favorites!</h3>
+</div>
+
+<ng-container *ngTemplateOutlet="backToFavorites"></ng-container>
+}
+
+<ng-template #backToFavorites>
+  <div class="row centered my-2">
+    <button
+      mat-stroked-button
+      routerLink="/favorites"
+    >
+      Back to favorites
+    </button>
+  </div>
+</ng-template>

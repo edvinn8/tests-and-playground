@@ -1,0 +1,6 @@
+$activeButton: rgb(52, 180, 133);
+
+.link-active {
+  text-decoration: underline;
+  background-color: $activeButton !important;
+}

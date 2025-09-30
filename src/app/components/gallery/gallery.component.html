@@ -1,0 +1,20 @@
+<div class="row">
+  <div class="gallery-grid">
+    @for (photo of photos(); track photo.id) { @defer (on viewport) {
+    <app-photo-card
+      [photo]="photo"
+      [favoriteView]="false"
+      (photoLoaded)="photoLoaded($event)"
+    />
+    } @placeholder (minimum 200ms) {
+    <div class="centered spinner-container">
+      <mat-spinner [diameter]="64" />
+    </div>
+    } @error {
+    <div class="centered">
+      <h2>Failed to load photos</h2>
+    </div>
+    }
+   }
+  </div>
+</div>

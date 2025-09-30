@@ -1,0 +1,115 @@
+@media screen and (max-width: 736px) {
+  @for $j from 0 through 6 {
+    $i: calc($j / 2);
+
+    .pt-#{$j} {
+      padding-top: #{$i}rem !important;
+    }
+    .mt-#{$j} {
+      margin-top: #{$i}rem !important;
+    }
+
+    .pb-#{$j} {
+      padding-bottom: #{$i}rem !important;
+    }
+    .mb-#{$j} {
+      margin-bottom: #{$i}rem !important;
+    }
+
+    .pl-#{$j} {
+      padding-left: #{$i}rem !important;
+    }
+    .ml-#{$j} {
+      margin-left: #{$i}rem !important;
+    }
+
+    .pr-#{$j} {
+      padding-right: #{$i}rem !important;
+    }
+    .mr-#{$j} {
+      margin-right: #{$i}rem !important;
+    }
+
+    .px-#{$j} {
+      padding-left: #{$i}rem !important;
+      padding-right: #{$i}rem !important;
+    }
+    .mx-#{$j} {
+      margin-left: #{$i}rem !important;
+      margin-right: #{$i}rem !important;
+    }
+
+    .py-#{$j} {
+      padding-top: #{$i}rem !important;
+      padding-bottom: #{$i}rem !important;
+    }
+    .my-#{$j} {
+      margin-top: #{$i}rem !important;
+      margin-bottom: #{$i}rem !important;
+    }
+
+    .p-#{$j} {
+      padding: #{$i}rem !important;
+    }
+    .m-#{$j} {
+      margin: #{$i}rem !important;
+    }
+  }
+}
+
+@media screen and (min-width: 736px) {
+  @for $i from 0 through 6 {
+    .pt-#{$i} {
+      padding-top: #{$i}rem !important;
+    }
+    .mt-#{$i} {
+      margin-top: #{$i}rem !important;
+    }
+
+    .pb-#{$i} {
+      padding-bottom: #{$i}rem !important;
+    }
+    .mb-#{$i} {
+      margin-bottom: #{$i}rem !important;
+    }
+
+    .pl-#{$i} {
+      padding-left: #{$i}rem !important;
+    }
+    .ml-#{$i} {
+      margin-left: #{$i}rem !important;
+    }
+
+    .pr-#{$i} {
+      padding-right: #{$i}rem !important;
+    }
+    .mr-#{$i} {
+      margin-right: #{$i}rem !important;
+    }
+
+    .px-#{$i} {
+      padding-left: #{$i}rem !important;
+      padding-right: #{$i}rem !important;
+    }
+    .mx-#{$i} {
+      margin-left: #{$i}rem !important;
+      margin-right: #{$i}rem !important;
+    }
+
+    .py-#{$i} {
+      padding-top: #{$i}rem !important;
+      padding-bottom: #{$i}rem !important;
+    }
+    .my-#{$i} {
+      margin-top: #{$i}rem !important;
+      margin-bottom: #{$i}rem !important;
+    }
+
+    .p-#{$i} {
+      padding: #{$i}rem !important;
+    }
+    .m-#{$i} {
+      margin: #{$i}rem !important;
+    }
+  }
+}

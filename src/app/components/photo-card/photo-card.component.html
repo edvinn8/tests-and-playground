@@ -1,0 +1,22 @@
+<div class="image-container">
+  @if (!error) {
+    <div (click)="photoClicked(photo())" class="image cup">
+      <img
+        class="m-auto"
+        [src]="url()"
+        (error)="error = true"
+        alt="Photo {{ id() }}"
+      />
+      @if (!favoriteView() && isFavorite(id())) {
+      <div class="favorited">
+        <mat-icon fontIcon="favorite"></mat-icon>
+      </div>
+      }
+    </div>
+  } @else {
+    <div class="centered">
+      <div class="warning">⚠️</div>
+      <h2>Failed to load photo</h2>
+    </div>
+  }
+</div>

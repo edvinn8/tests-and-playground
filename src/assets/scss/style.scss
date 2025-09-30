@@ -1,0 +1,157 @@
+@use "spacings";
+@use "grid/grid";
+
+@use "@angular/material" as mat;
+@include mat.core();
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+// font
+$font-family: "Inter", sans-serif;
+
+// light color variables
+$light: #eff4fa;
+$cardbg: white;
+$cardshadow: 0px 1px 4px 0px rgba(133, 146, 173, 0.2);
+$hoverBgColor: #f6f9fc;
+
+// layout
+$boxedWidth: 1200px;
+$border-radius: 24px;
+
+// text color
+$textPrimary: light-dark(#111c2d, #a2b6d3);
+$bodyColor: light-dark(#111c2d, #a2b6d3);
+$body-bg: #f8fafd;
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: mat.$cyan-palette,
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+//container
+*,
+:after,
+:before {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--mat-sys-surface);
+  font-family: $font-family;
+  color: $bodyColor;
+  font-size: 14px;
+  line-height: normal;
+  overflow-x: hidden;
+}
+
+html .mat-drawer-container {
+  background-color: $body-bg;
+}
+
+.mainWrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  flex: 1;
+  height: 100%;
+}
+
+.body-wrapper {
+  min-height: calc(100% - 102px);
+}
+
+.ng-scrollbar .scrollbar-control {
+  visibility: hidden;
+}
+
+.ng-scrollbar:hover .scrollbar-control {
+  visibility: visible;
+}
+
+@media (max-width: 1023px) {
+  .body-wrapper {
+    margin-right: 0;
+  }
+}
+
+.pageWrapper {
+  padding: 30px;
+  min-height: calc(100vh - 100px);
+
+  margin: 0 auto;
+
+  &.maxWidth {
+    max-width: $boxedWidth;
+  }
+}
+
+.container {
+  max-width: 1200px;
+  padding-left: 30px;
+  padding-right: 30px;
+  margin: 0 auto;
+
+  &.full-width {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+}
+
+// card
+.mat-mdc-card {
+  margin-bottom: 24px;
+  min-height: 90vh;
+}
+.mat-mdc-card-header {
+  padding: 30px 30px 0;
+}
+
+.mat-mdc-card-content {
+  padding: 0 24px;
+}
+
+.mat-mdc-card {
+  background-color: $cardbg;
+  > .mat-mdc-card-content {
+    padding: 24px;
+  }
+}
+
+.mat-mdc-card-title {
+  line-height: 1.6rem;
+  margin-bottom: 8px;
+}
+
+.mat-mdc-card-subtitle {
+  color: $bodyColor;
+  font-weight: 500;
+}
+
+.mdc-card__actions {
+  padding: 24px;
+}
+
+.image {
+  border-radius: 8px;
+  border: 0;
+  display: inline-block;
+  position: relative;
+
+  img {
+    border-radius: 8px;
+    display: block;
+    max-width: 100%;
+  }
+}
+
+.cup {
+  cursor: pointer;
+}

@@ -1,0 +1,13 @@
+<div class="row">
+  @if (photos().length) {
+    <div class="gallery-grid">
+      @for (photo of photos(); track photo.id) {
+        <app-photo-card [photo]="photo" [favoriteView]="true"/>
+      }
+    </div>
+  }@else {
+    <div class="no-favorites-message m-auto my-4 py-6">
+      <h2>No photos in favorites!</h2>
+    </div>
+  }
+</div>
