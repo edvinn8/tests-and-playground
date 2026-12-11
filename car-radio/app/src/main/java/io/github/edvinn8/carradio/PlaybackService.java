@@ -1,8 +1,11 @@
 package io.github.edvinn8.carradio;
 
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
-import android.os.Bundle;
+import android.content.IntentFilter;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -38,8 +41,22 @@ import java.util.List;
 @OptIn(markerClass = UnstableApi.class)
 public class PlaybackService extends MediaSessionService {
     private static final String TAG = "PlaybackService";
-    /** Session extra the UI shows, so you can see which buttons the car actually sends. */
-    public static final String EXTRA_LAST_BUTTON = "last_button";
+
+    /**
+     * Broadcasts some head units send for steering-wheel keys instead of (or as well as)
+     * normal media buttons. Best-effort list; anything received is logged with all extras.
+     */
+    private static final String[] VENDOR_KEY_ACTIONS = {
+            Intent.ACTION_MEDIA_BUTTON,
+            "com.android.music.musicservicecommand",
+            "com.android.music.musicservicecommand.togglepause",
+            "com.android.music.musicservicecommand.pause",
+            "com.android.music.musicservicecommand.next",
+            "com.android.music.musicservicecommand.previous",
+            "com.microntek.irkeyDown",
+            "com.microntek.irkeyUp",
+            "com.nwd.action.ACTION_KEY_VALUE",
+    };
 
     private static final int MAX_RETRIES = 30;
     private static final long RETRY_DELAY_MS = 3_000;
@@ -49,6 +66,13 @@ public class PlaybackService extends MediaSessionService {
     private MediaSession session;
     private StationStore store;
     private int retries;
+    private final BroadcastReceiver vendorKeyReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            ButtonLog.add(ButtonLog.SRC_BROADCAST,
+                    intent.getAction() + " " + ButtonLog.describe(intent.getExtras()));
+        }
+    };
 
     @Override
     public void onCreate() {
@@ -85,6 +109,14 @@ public class PlaybackService extends MediaSessionService {
                 .setCallback(new SessionCallback())
                 .setSessionActivity(openAppPending)
                 .build();
+
+        IntentFilter vendorFilter = new IntentFilter();
+        for (String action : VENDOR_KEY_ACTIONS) vendorFilter.addAction(action);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(vendorKeyReceiver, vendorFilter, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(vendorKeyReceiver, vendorFilter);
+        }
     }
 
     @Override
@@ -103,6 +135,7 @@ public class PlaybackService extends MediaSessionService {
     @Override
     public void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        unregisterReceiver(vendorKeyReceiver);
         if (session != null) {
             session.getPlayer().release();
             session.release();
@@ -195,13 +228,45 @@ public class PlaybackService extends MediaSessionService {
                 @NonNull MediaSession.ControllerInfo controllerInfo,
                 @NonNull Intent intent) {
             KeyEvent event = intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-            if (event != null && event.getAction() == KeyEvent.ACTION_DOWN) {
-                Bundle extras = new Bundle();
-                extras.putString(EXTRA_LAST_BUTTON, KeyEvent.keyCodeToString(event.getKeyCode()));
-                mediaSession.setSessionExtras(extras);
-                Log.i(TAG, "Media button: " + event);
-            }
+            ButtonLog.add(ButtonLog.SRC_MEDIA_BUTTON, "from " + who(mediaSession, controllerInfo) + ": "
+                    + (event != null ? ButtonLog.describe(event) : ButtonLog.describe(intent.getExtras())));
             return false; // Let Media3 handle it as usual.
+        }
+
+        /** Every transport command (play, next, ...) from any controller: car system, notification, us. */
+        @SuppressWarnings("deprecation")
+        @Override
+        public int onPlayerCommandRequest(
+                @NonNull MediaSession mediaSession,
+                @NonNull MediaSession.ControllerInfo controller,
+                int playerCommand) {
+            ButtonLog.add(ButtonLog.SRC_COMMAND,
+                    ButtonLog.commandName(playerCommand) + " from " + who(mediaSession, controller));
+            return MediaSession.Callback.super.onPlayerCommandRequest(mediaSession, controller, playerCommand);
+        }
+
+        @NonNull
+        @Override
+        public MediaSession.ConnectionResult onConnect(
+                @NonNull MediaSession mediaSession, @NonNull MediaSession.ControllerInfo controller) {
+            ButtonLog.add(ButtonLog.SRC_SESSION, "connected: " + who(mediaSession, controller));
+            return MediaSession.Callback.super.onConnect(mediaSession, controller);
+        }
+
+        @Override
+        public void onDisconnected(
+                @NonNull MediaSession mediaSession, @NonNull MediaSession.ControllerInfo controller) {
+            ButtonLog.add(ButtonLog.SRC_SESSION, "disconnected: " + who(mediaSession, controller));
+        }
+
+        /** A readable name for whoever sent a command. */
+        private String who(MediaSession mediaSession, MediaSession.ControllerInfo controller) {
+            if (mediaSession.isMediaNotificationController(controller)) return "media notification";
+            String pkg = controller.getPackageName();
+            String label = getPackageName().equals(pkg) ? "this app" : pkg;
+            if (mediaSession.isAutomotiveController(controller)) label += " [automotive]";
+            if (mediaSession.isAutoCompanionController(controller)) label += " [Android Auto]";
+            return label + " (uid " + controller.getUid() + ")";
         }
     }
 }

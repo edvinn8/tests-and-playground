@@ -9,6 +9,20 @@ A small native Android internet radio meant for an Android car head unit (multim
 - **Steering-wheel buttons:** playback runs in a `MediaSessionService` (AndroidX Media3), which is
   what Android sends media buttons (play/pause, next, previous) to. The bottom bar shows
   "last button: KEYCODE_…" so you can see which buttons the car actually sends.
+- **Button debugger (hidden):** tap the now-playing text 5 times. It logs every way a press can
+  reach the app, with timestamps, so we know what the car sends before mapping buttons to features:
+  - `KEY`: raw key events delivered to the app's screens (key code, scan code, hold time, input device)
+  - `MEDIA BUTTON`: media-button events that reach the MediaSession, and which app sent them
+  - `COMMAND`: transport commands (play, next, …) from any controller: the car's system, the
+    notification, Bluetooth, or this app
+  - `SESSION`: which apps connect to the player
+  - `BROADCAST`: vendor key broadcasts some Chinese head units send (best-effort list)
+  - `MOTION`: rotary-knob / scroll input
+
+  Logging runs all the time, so you can drive, press buttons, and open the screen later.
+  **Block keys** stops presses from also changing the station. **Save** writes a text file to
+  `Android/data/io.github.edvinn8.carradio/files/`; **Share** sends the log to any app. The device
+  model and Android version are shown at the top.
 - **Built for driving:** large touch targets, dark theme, keeps playing behind navigation, ducks
   for navigation prompts (audio focus), reconnects by itself after a network drop (tunnels, weak
   hotspot), and "stop" really stops the stream, so the next "play" is live again.
@@ -17,11 +31,15 @@ A small native Android internet radio meant for an Android car head unit (multim
 
 Requires Android 6.0 or newer (Media3's minimum).
 
-## Install on the head unit
+## Install on the head unit (or a phone)
 
 1. Get `app-debug.apk` onto the head unit: download it there in Chrome, or put it in Dropbox / on a USB stick.
 2. Open it from the file manager or Chrome's downloads. Android asks once to allow installs from that source.
 3. Open **Car Radio**, tap **Serbia**, pick a station.
+
+On Samsung phones (One UI 6+), **Auto Blocker** blocks APKs from outside the Play Store:
+turn it off in Settings → Security and privacy → Auto Blocker, install, then turn it back on.
+Play Protect may warn about an unknown app; choose "Install anyway".
 
 ## Build
 
@@ -41,6 +59,7 @@ Or open the `car-radio` folder in Android Studio.
 |---|---|
 | `PlaybackService.java` | ExoPlayer + MediaSession: background playback, media buttons, reconnect, resume |
 | `MainActivity.java` | The screen: two lists and the now-playing bar, talks to the service through a `MediaController` |
+| `ButtonLog.java` / `DebugActivity.java` | Button debugger: shared event log and the hidden screen |
 | `StationStore.java` | Favorites, last playlist, radio-browser.info fetch + cache |
 | `Station.java` | Station model and conversion to Media3 `MediaItem` |
 

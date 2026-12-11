@@ -1,0 +1,5 @@
+<resources>
+    <!-- Narrower phone screens in portrait. -->
+    <dimen name="tab_padding">12dp</dimen>
+    <dimen name="tab_text">17sp</dimen>
+</resources>

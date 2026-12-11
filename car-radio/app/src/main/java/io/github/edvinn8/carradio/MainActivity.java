@@ -2,11 +2,14 @@ package io.github.edvinn8.carradio;
 
 import android.app.Activity;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +19,7 @@ import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.media3.common.C;
@@ -54,6 +58,16 @@ public class MainActivity extends Activity {
     private List<Station> browseList = new ArrayList<>();
     private boolean loadingBrowse;
     private String lastButton;
+    private int secretTaps;
+    private long firstSecretTapAt;
+    private Toast secretToast;
+    /** Shows the latest button the car sent in the status line. */
+    private final ButtonLog.Listener buttonListener = entry -> {
+        boolean fromUs = entry.text.contains("from this app") || entry.text.contains("from media notification");
+        if (ButtonLog.SRC_SESSION.equals(entry.source) || fromUs) return;
+        lastButton = entry.source + ": " + entry.text;
+        updateNowPlaying();
+    };
 
     private Button tabFavorites, tabBrowse, refresh;
     private ListView listView;
@@ -93,6 +107,8 @@ public class MainActivity extends Activity {
             if (controller != null && controller.getMediaItemCount() > 0) controller.seekToNextMediaItem();
         });
         playStop.setOnClickListener(v -> togglePlayStop());
+        // Easter egg: tap the now-playing text 5 times to open the button debugger.
+        findViewById(R.id.now_playing).setOnClickListener(v -> onSecretTap());
 
         browseList = store.getCachedBrowseList();
         showTab(store.getFavorites().isEmpty() ? Tab.BROWSE : Tab.FAVORITES);
@@ -103,18 +119,8 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         SessionToken token = new SessionToken(this, new ComponentName(this, PlaybackService.class));
-        controllerFuture = new MediaController.Builder(this, token)
-                .setListener(new MediaController.Listener() {
-                    @Override
-                    public void onExtrasChanged(@NonNull MediaController c, @NonNull Bundle extras) {
-                        String button = extras.getString(PlaybackService.EXTRA_LAST_BUTTON);
-                        if (button != null) {
-                            lastButton = button;
-                            updateNowPlaying();
-                        }
-                    }
-                })
-                .buildAsync();
+        controllerFuture = new MediaController.Builder(this, token).buildAsync();
+        ButtonLog.addListener(buttonListener);
         controllerFuture.addListener(() -> {
             try {
                 controller = controllerFuture.get();
@@ -134,6 +140,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        ButtonLog.removeListener(buttonListener);
         MediaController.releaseFuture(controllerFuture);
         controller = null;
         super.onStop();
@@ -143,6 +150,30 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         background.shutdownNow();
         super.onDestroy();
+    }
+
+    /** Logs every key the car delivers to this screen; nothing is consumed here. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        ButtonLog.add(ButtonLog.SRC_KEY, "main screen: " + ButtonLog.describe(event));
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void onSecretTap() {
+        long now = SystemClock.elapsedRealtime();
+        if (now - firstSecretTapAt > 3000) {
+            firstSecretTapAt = now;
+            secretTaps = 0;
+        }
+        secretTaps++;
+        if (secretToast != null) secretToast.cancel();
+        if (secretTaps >= 5) {
+            secretTaps = 0;
+            startActivity(new Intent(this, DebugActivity.class));
+        } else if (secretTaps >= 3) {
+            secretToast = Toast.makeText(this, getString(R.string.debug_taps_left, 5 - secretTaps), Toast.LENGTH_SHORT);
+            secretToast.show();
+        }
     }
 
     // ---- Playback ----------------------------------------------------------------------------

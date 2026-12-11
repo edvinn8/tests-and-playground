@@ -11,9 +11,9 @@
     <style name="TabButton">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">match_parent</item>
-        <item name="android:paddingStart">24dp</item>
-        <item name="android:paddingEnd">24dp</item>
-        <item name="android:textSize">20sp</item>
+        <item name="android:paddingStart">@dimen/tab_padding</item>
+        <item name="android:paddingEnd">@dimen/tab_padding</item>
+        <item name="android:textSize">@dimen/tab_text</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:textColor">@android:color/white</item>
         <item name="android:background">@drawable/tab_background</item>

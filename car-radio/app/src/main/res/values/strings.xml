@@ -19,5 +19,15 @@
     <string name="status_live">● Live</string>
     <string name="status_retrying">Connection lost (%1$s), retrying…</string>
     <string name="status_error">Error: %1$s</string>
-    <string name="last_button">last button: %1$s</string>
+    <string name="last_button">last: %1$s</string>
+    <string name="debug_taps_left">%1$d more taps for the button debugger</string>
+    <string name="debug_title">Button debugger</string>
+    <string name="debug_hint">Press any steering-wheel or head-unit button.\nEvery way a press can reach the app is logged here, even while this screen is closed.</string>
+    <string name="debug_clear">Clear</string>
+    <string name="debug_save">Save</string>
+    <string name="debug_share">Share</string>
+    <string name="debug_block">Block keys</string>
+    <string name="debug_saved">Saved to %1$s</string>
+    <string name="debug_save_failed">Could not save: %1$s</string>
+    <string name="debug_empty">Nothing logged yet.</string>
 </resources>
