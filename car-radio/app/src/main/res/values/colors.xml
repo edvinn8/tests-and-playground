@@ -11,7 +11,8 @@
     <color name="night_zone">#FF0A0C0F</color>
     <color name="night_divider">#FF1A1F26</color>
     <color name="night_button">#FF12161B</color>
-    <color name="night_text">#FFE6E8EB</color>
+    <!-- Station name at night: light grey, not white, so it does not glare. -->
+    <color name="night_title">#FFB4BAC2</color>
     <color name="night_text_secondary">#FF8A929E</color>
     <color name="night_accent">#FFD9A034</color>
     <color name="night_dot">#FF3A4350</color>

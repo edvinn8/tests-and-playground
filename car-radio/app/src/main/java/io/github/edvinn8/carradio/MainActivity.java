@@ -161,7 +161,6 @@ public class MainActivity extends Activity {
         nightPlayStop.setOnClickListener(v -> togglePlayStop());
         nowStar.setOnClickListener(v -> toggleCurrentFavorite());
         findViewById(R.id.night_toggle).setOnClickListener(v -> setNightByUser(true));
-        findViewById(R.id.night_day_toggle).setOnClickListener(v -> setNightByUser(false));
         // "Stations" in night mode: back to the day screen with its list.
         findViewById(R.id.night_stations).setOnClickListener(v -> setNightByUser(false));
         findViewById(R.id.open_settings).setOnClickListener(v -> openSettings());

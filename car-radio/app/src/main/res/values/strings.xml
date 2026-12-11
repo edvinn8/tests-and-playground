@@ -71,7 +71,6 @@
     <string name="state_reconnecting">RECONNECTING…</string>
     <string name="state_stopped">STOPPED</string>
     <string name="night_mode">Night mode</string>
-    <string name="day_mode">Day mode</string>
     <string name="night_stations">Stations</string>
     <string name="station_position">Station %1$d of %2$d</string>
     <string name="debug_title">Button debugger</string>

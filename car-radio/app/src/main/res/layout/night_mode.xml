@@ -71,7 +71,7 @@
                 android:paddingEnd="18dp"
                 android:text="@string/night_stations"
                 android:textAllCaps="false"
-                android:textColor="@color/night_text"
+                android:textColor="@color/night_text_secondary"
                 android:textSize="16sp" />
 
             <TextView
@@ -108,17 +108,6 @@
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_settings"
                 android:tint="@color/night_text_secondary" />
-
-            <ImageButton
-                android:id="@+id/night_day_toggle"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/day_mode"
-                android:padding="14dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_sun"
-                android:tint="@color/night_text_secondary" />
         </LinearLayout>
 
         <LinearLayout
@@ -145,7 +134,7 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
-                android:textColor="@color/night_text"
+                android:textColor="@color/night_title"
                 android:textSize="@dimen/night_title"
                 android:textStyle="bold" />
 
