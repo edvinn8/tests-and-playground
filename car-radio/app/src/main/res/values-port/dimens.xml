@@ -1,9 +1,6 @@
 <resources>
-    <!-- Narrower phone screens in portrait. -->
+    <!-- Phones in portrait: narrow, so tabs and night side zones shrink. -->
     <dimen name="tab_padding">12dp</dimen>
     <dimen name="tab_text">17sp</dimen>
     <dimen name="night_zone_width">64dp</dimen>
-    <dimen name="night_title">36sp</dimen>
-    <dimen name="night_song">20sp</dimen>
-    <dimen name="night_logo">96dp</dimen>
 </resources>

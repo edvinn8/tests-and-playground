@@ -1,0 +1,19 @@
+<resources>
+    <dimen name="day_padding">24dp</dimen>
+    <dimen name="day_gap">20dp</dimen>
+    <dimen name="day_logo_min">96dp</dimen>
+    <dimen name="day_name">34sp</dimen>
+    <dimen name="day_song">26sp</dimen>
+    <dimen name="day_prev">96dp</dimen>
+    <dimen name="day_prev_padding">26dp</dimen>
+    <dimen name="day_play">112dp</dimen>
+    <dimen name="day_play_padding">30dp</dimen>
+
+    <dimen name="night_padding">20dp</dimen>
+    <dimen name="night_zone_width">168dp</dimen>
+    <dimen name="night_logo">112dp</dimen>
+    <dimen name="night_title">56sp</dimen>
+    <dimen name="night_song">24sp</dimen>
+    <dimen name="night_play">96dp</dimen>
+    <dimen name="night_play_padding">28dp</dimen>
+</resources>

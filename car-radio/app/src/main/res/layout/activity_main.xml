@@ -16,13 +16,13 @@
         android:layout_height="match_parent"
         android:layout_weight="58"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="@dimen/day_padding">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:minHeight="96dp"
+            android:minHeight="@dimen/day_logo_min"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -63,7 +63,7 @@
                     android:ellipsize="end"
                     android:maxLines="2"
                     android:textColor="@android:color/white"
-                    android:textSize="34sp"
+                    android:textSize="@dimen/day_name"
                     android:textStyle="bold" />
 
                 <TextView
@@ -111,7 +111,7 @@
             android:id="@+id/now_song_block"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="@dimen/day_gap"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -132,48 +132,48 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:textColor="@color/accent"
-                android:textSize="26sp"
+                android:textSize="@dimen/day_song"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="@dimen/day_gap"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <ImageButton
                 android:id="@+id/prev"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+                android:layout_width="@dimen/day_prev"
+                android:layout_height="@dimen/day_prev"
                 android:background="@drawable/bg_circle_surface"
                 android:contentDescription="@string/previous"
-                android:padding="26dp"
+                android:padding="@dimen/day_prev_padding"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_prev"
                 android:tint="@android:color/white" />
 
             <ImageButton
                 android:id="@+id/play_stop"
-                android:layout_width="112dp"
-                android:layout_height="112dp"
+                android:layout_width="@dimen/day_play"
+                android:layout_height="@dimen/day_play"
                 android:layout_marginStart="24dp"
                 android:layout_marginEnd="24dp"
                 android:background="@drawable/bg_circle_accent"
                 android:contentDescription="@string/play"
-                android:padding="30dp"
+                android:padding="@dimen/day_play_padding"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_play"
                 android:tint="@color/background" />
 
             <ImageButton
                 android:id="@+id/next"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+                android:layout_width="@dimen/day_prev"
+                android:layout_height="@dimen/day_prev"
                 android:background="@drawable/bg_circle_surface"
                 android:contentDescription="@string/next"
-                android:padding="26dp"
+                android:padding="@dimen/day_prev_padding"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_next"
                 android:tint="@android:color/white" />

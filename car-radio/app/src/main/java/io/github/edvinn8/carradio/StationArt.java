@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.widget.ImageView;
 
@@ -17,6 +18,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.DataSource;
 import com.bumptech.glide.load.engine.GlideException;
+import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 
@@ -31,22 +33,30 @@ public final class StationArt {
 
     private StationArt() {}
 
+    /** Directory logos smaller than this (in pixels) are replaced by the website's logo if it has one. */
+    private static final int LOW_RES_PX = 120;
+
     /**
-     * Loads the station's logo into the view. Order: the directory's logo, then the logo on
-     * the station's own website (see {@link LogoFinder}), then the initials tile, which is
-     * also shown while loading.
+     * Loads the station's logo into the view. Order: a logo already found on the station's
+     * website (see {@link LogoFinder}), the directory's logo, then the initials tile, which is
+     * also shown while loading. The website is checked when the directory logo is missing,
+     * broken or low-resolution.
      */
     public static void load(ImageView view, Station station) {
         Drawable tile = new InitialsTile(station.name);
         view.setTag(R.id.logo_station, station.id);
-        Context context = view.getContext();
-        String siteLogo = LogoFinder.cached(context, station.id);
+        String siteLogo = LogoFinder.cached(view.getContext(), station.id);
+        boolean siteKnown = siteLogo != null;
+        boolean hasSiteLogo = siteKnown && !siteLogo.isEmpty();
+        boolean hasFavicon = !station.favicon.isEmpty();
 
-        if (!station.favicon.isEmpty()) {
-            RequestBuilder<Drawable> request = Glide.with(view).load(station.favicon).placeholder(tile).fitCenter();
-            if (siteLogo == null) {
-                // Website not checked yet: check it only if the directory logo fails.
-                request = request.error(tile).listener(new RequestListener<Drawable>() {
+        if (hasSiteLogo) {
+            loadWebsiteLogo(view, station, siteLogo, tile,
+                    hasFavicon ? request(view, station.favicon, tile).error(tile) : null);
+        } else if (hasFavicon) {
+            RequestBuilder<Drawable> request = request(view, station.favicon, tile).error(tile);
+            if (!siteKnown) {
+                request = request.listener(new RequestListener<Drawable>() {
                     @Override
                     public boolean onLoadFailed(GlideException e, Object model,
                                                 @NonNull Target<Drawable> target, boolean isFirstResource) {
@@ -58,22 +68,34 @@ public final class StationArt {
                     public boolean onResourceReady(@NonNull Drawable resource, @NonNull Object model,
                                                    Target<Drawable> target, @NonNull DataSource dataSource,
                                                    boolean isFirstResource) {
+                        if (pixelWidth(resource) < LOW_RES_PX) view.post(() -> fallBackToWebsite(view, station, tile));
                         return false;
                     }
                 });
-            } else if (siteLogo.isEmpty()) {
-                request = request.error(tile);
-            } else {
-                request = request.error(Glide.with(view).load(siteLogo).error(tile).fitCenter());
             }
             request.into(view);
-        } else if (siteLogo != null && !siteLogo.isEmpty()) {
-            loadWebsiteLogo(view, station, siteLogo, tile);
         } else {
             Glide.with(view).clear(view);
             view.setImageDrawable(tile);
-            if (siteLogo == null) fallBackToWebsite(view, station, tile);
+            if (!siteKnown) fallBackToWebsite(view, station, tile);
         }
+    }
+
+    /**
+     * Decodes at most at the view's size and never enlarges the bitmap itself; the ImageView
+     * scales it for display. That keeps the real resolution visible to {@link #pixelWidth}.
+     */
+    private static RequestBuilder<Drawable> request(ImageView view, String url, Drawable tile) {
+        return Glide.with(view).load(url).placeholder(tile)
+                .downsample(DownsampleStrategy.AT_MOST)
+                .dontTransform();
+    }
+
+    private static int pixelWidth(Drawable d) {
+        if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) {
+            return ((BitmapDrawable) d).getBitmap().getWidth();
+        }
+        return d.getIntrinsicWidth();
     }
 
     private static void fallBackToWebsite(ImageView view, Station station, Drawable tile) {
@@ -81,13 +103,16 @@ public final class StationArt {
         LogoFinder.find(view.getContext(), station, url -> {
             // The row may have been recycled for another station while we were looking.
             if (url == null || !station.id.equals(view.getTag(R.id.logo_station)) || !isAlive(view)) return;
-            loadWebsiteLogo(view, station, url, tile);
+            loadWebsiteLogo(view, station, url, tile,
+                    station.favicon.isEmpty() ? null : request(view, station.favicon, tile).error(tile));
         });
     }
 
-    private static void loadWebsiteLogo(ImageView view, Station station, String url, Drawable tile) {
+    /** Loads the website's logo; if it fails, forgets it and shows {@code fallback} (or the tile). */
+    private static void loadWebsiteLogo(ImageView view, Station station, String url, Drawable tile,
+                                        RequestBuilder<Drawable> fallback) {
         Context context = view.getContext().getApplicationContext();
-        Glide.with(view).load(url).placeholder(tile).error(tile).fitCenter()
+        RequestBuilder<Drawable> request = request(view, url, tile)
                 .listener(new RequestListener<Drawable>() {
                     @Override
                     public boolean onLoadFailed(GlideException e, Object model,
@@ -102,8 +127,12 @@ public final class StationArt {
                                                    boolean isFirstResource) {
                         return false;
                     }
-                })
-                .into(view);
+                });
+        if (fallback != null) {
+            request.error(fallback).into(view);
+        } else {
+            request.error(tile).into(view);
+        }
     }
 
     private static boolean isAlive(ImageView view) {

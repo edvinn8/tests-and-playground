@@ -1,8 +1,23 @@
 <resources>
+    <!-- Default: short screens (a phone in landscape). values-h480dp: tall screens (head units). -->
     <dimen name="tab_padding">16dp</dimen>
     <dimen name="tab_text">17sp</dimen>
-    <dimen name="night_zone_width">168dp</dimen>
-    <dimen name="night_title">56sp</dimen>
-    <dimen name="night_song">24sp</dimen>
-    <dimen name="night_logo">112dp</dimen>
+
+    <dimen name="day_padding">16dp</dimen>
+    <dimen name="day_gap">10dp</dimen>
+    <dimen name="day_logo_min">72dp</dimen>
+    <dimen name="day_name">26sp</dimen>
+    <dimen name="day_song">20sp</dimen>
+    <dimen name="day_prev">72dp</dimen>
+    <dimen name="day_prev_padding">20dp</dimen>
+    <dimen name="day_play">88dp</dimen>
+    <dimen name="day_play_padding">24dp</dimen>
+
+    <dimen name="night_padding">12dp</dimen>
+    <dimen name="night_zone_width">120dp</dimen>
+    <dimen name="night_logo">64dp</dimen>
+    <dimen name="night_title">28sp</dimen>
+    <dimen name="night_song">18sp</dimen>
+    <dimen name="night_play">64dp</dimen>
+    <dimen name="night_play_padding">18dp</dimen>
 </resources>

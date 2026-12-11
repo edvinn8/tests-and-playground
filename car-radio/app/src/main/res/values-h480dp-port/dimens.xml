@@ -1,0 +1,7 @@
+<resources>
+    <!-- Tall portrait phones: keep night zones narrow, text a little smaller than head units. -->
+    <dimen name="night_zone_width">64dp</dimen>
+    <dimen name="night_logo">96dp</dimen>
+    <dimen name="night_title">36sp</dimen>
+    <dimen name="night_song">20sp</dimen>
+</resources>

@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
 
     // Night views
     private View nightRoot;
-    private Button nightPrev, nightNext;
+    private TextView nightPrevLabel, nightNextLabel;
     private TextView nightStation, nightSong, nightStatus;
     private ImageView nightLogo;
     private ImageButton nightPlayStop;
@@ -121,8 +121,8 @@ public class MainActivity extends Activity {
         nowStar = findViewById(R.id.now_star);
 
         nightRoot = findViewById(R.id.night_root);
-        nightPrev = findViewById(R.id.night_prev);
-        nightNext = findViewById(R.id.night_next);
+        nightPrevLabel = findViewById(R.id.night_prev_label);
+        nightNextLabel = findViewById(R.id.night_next_label);
         nightStation = findViewById(R.id.night_station);
         nightSong = findViewById(R.id.night_song);
         nightStatus = findViewById(R.id.night_status);
@@ -141,8 +141,8 @@ public class MainActivity extends Activity {
         refresh.setOnClickListener(v -> loadBrowseList());
         findViewById(R.id.prev).setOnClickListener(v -> previous());
         findViewById(R.id.next).setOnClickListener(v -> next());
-        nightPrev.setOnClickListener(v -> previous());
-        nightNext.setOnClickListener(v -> next());
+        findViewById(R.id.night_prev).setOnClickListener(v -> previous());
+        findViewById(R.id.night_next).setOnClickListener(v -> next());
         playStop.setOnClickListener(v -> togglePlayStop());
         nightPlayStop.setOnClickListener(v -> togglePlayStop());
         nowStar.setOnClickListener(v -> toggleCurrentFavorite());
@@ -357,11 +357,11 @@ public class MainActivity extends Activity {
         int count = controller == null ? 0 : controller.getMediaItemCount();
         int index = controller == null ? -1 : controller.getCurrentMediaItemIndex();
         if (count > 1 && index >= 0) {
-            nightPrev.setText(titleAt(controller.getPreviousMediaItemIndex()));
-            nightNext.setText(titleAt(controller.getNextMediaItemIndex()));
+            nightPrevLabel.setText(titleAt(controller.getPreviousMediaItemIndex()));
+            nightNextLabel.setText(titleAt(controller.getNextMediaItemIndex()));
         } else {
-            nightPrev.setText("");
-            nightNext.setText("");
+            nightPrevLabel.setText("");
+            nightNextLabel.setText("");
         }
         if (count == dotsCount && index == dotsIndex) return;
         dotsCount = count;
