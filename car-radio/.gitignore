@@ -14,3 +14,5 @@ captures/
 .kotlin/
 *.apk
 !/gradle/wrapper/gradle-wrapper.jar
+*.keystore
+*.jks

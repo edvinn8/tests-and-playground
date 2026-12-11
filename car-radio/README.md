@@ -49,9 +49,25 @@ On Samsung phones (One UI 6+), **Auto Blocker** blocks APKs from outside the Pla
 turn it off in Settings → Security and privacy → Auto Blocker, install, then turn it back on.
 Play Protect may warn about an unknown app; choose "Install anyway".
 
+## Updates
+
+Settings → **Updates** checks this repository's GitHub releases (tag `car-radio-v<version>`),
+downloads the APK and hands it to Android's installer (confirm with one tap). With "Check twice a
+day" on, a background check posts a notification when a new version is out.
+
+Publishing is automatic: `.github/workflows/car-radio-release.yml` runs on pushes that touch
+`car-radio/`, and when `versionName` in `app/build.gradle.kts` has no release yet it builds a signed
+release APK and creates the release, with the commit message as release notes. So to ship: bump
+`versionCode` and `versionName`, commit, push.
+
+The workflow needs the repository secret `CAR_RADIO_KEYSTORE`: the signing keystore, base64-encoded
+(Settings → Secrets and variables → Actions). Keep a copy of the keystore: Android only installs an
+update signed with the same key. Optional secrets `CAR_RADIO_KEYSTORE_PASSWORD` and
+`CAR_RADIO_KEY_ALIAS` default to `android` / `androiddebugkey`.
+
 ## Build
 
-Needs JDK 17+ and the Android SDK (platform 36).
+Needs JDK 17+ and the Android SDK (platform 37.2).
 
 ```sh
 cd car-radio
@@ -72,9 +88,10 @@ Or open the `car-radio` folder in Android Studio.
 | `LogoFinder.java` | Finds a logo on the station's website when the directory has none |
 | `StationStore.java` | Favorites, last playlist, radio-browser.info fetch + cache |
 | `Station.java` | Station model and conversion to Media3 `MediaItem` |
+| `Updater.java` | In-app updates: GitHub releases check, download, checksum, install |
+| `UpdateJobService.java` / `InstallResultReceiver.java` | Background check + notification; installer results |
+| `SettingsActivity.java` | Night mode, station list reload, updates, developer tools |
 
 ## Ideas for later
 
-- Search and other countries; station logos in the list.
-- Start automatically when the car starts (boot receiver), if the head unit allows it.
-- A release signing key, so updates install over the previous version.
+See [BACKLOG.md](BACKLOG.md).

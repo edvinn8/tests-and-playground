@@ -1,0 +1,85 @@
+# Builds Car Radio and publishes it as a GitHub release when its versionName changes.
+# The app's in-app updater reads these releases (tag "car-radio-v<versionName>", APK attached).
+#
+# Needs one repository secret: CAR_RADIO_KEYSTORE = the signing keystore, base64-encoded.
+# Optional: CAR_RADIO_KEYSTORE_PASSWORD and CAR_RADIO_KEY_ALIAS (default "android" / "androiddebugkey").
+name: Car Radio release
+
+on:
+  push:
+    branches: [main, cluedo/jolly-cannon-fxdp2p]
+    paths:
+      - car-radio/**
+      - .github/workflows/car-radio-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: car-radio-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: car-radio
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read version
+        id: version
+        run: |
+          name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          echo "Version: $name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          if gh release view "car-radio-v$name" > /dev/null 2>&1; then
+            echo "Release car-radio-v$name already exists, nothing to publish."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK
+        if: steps.version.outputs.exists != 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Android SDK parts
+        if: steps.version.outputs.exists != 'true'
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "platforms;android-37.2" "build-tools;36.1.0" > /dev/null
+
+      - name: Build signed APK
+        if: steps.version.outputs.exists != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CAR_RADIO_KEYSTORE }}
+          CAR_RADIO_KEYSTORE_PASSWORD: ${{ secrets.CAR_RADIO_KEYSTORE_PASSWORD }}
+          CAR_RADIO_KEY_ALIAS: ${{ secrets.CAR_RADIO_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Add the CAR_RADIO_KEYSTORE secret (base64 of the signing keystore) to publish releases."
+            exit 1
+          fi
+          [ -n "$CAR_RADIO_KEYSTORE_PASSWORD" ] || unset CAR_RADIO_KEYSTORE_PASSWORD
+          [ -n "$CAR_RADIO_KEY_ALIAS" ] || unset CAR_RADIO_KEY_ALIAS
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          export CAR_RADIO_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          ./gradlew assembleRelease --no-daemon --console=plain
+          rm -f "$RUNNER_TEMP/release.keystore"
+          cp app/build/outputs/apk/release/app-release.apk "car-radio-${{ steps.version.outputs.name }}.apk"
+
+      - name: Publish release
+        if: steps.version.outputs.exists != 'true'
+        run: |
+          name="${{ steps.version.outputs.name }}"
+          # Release notes: the commit message, without the trailer lines.
+          git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session|Signed-off-by):' > notes.txt
+          gh release create "car-radio-v$name" "car-radio-$name.apk" \
+            --target "$GITHUB_SHA" --title "Car Radio $name" --notes-file notes.txt

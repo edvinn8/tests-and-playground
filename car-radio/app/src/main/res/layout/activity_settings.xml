@@ -134,6 +134,68 @@
             <TextView
                 style="@style/SettingsSection"
                 android:layout_marginTop="32dp"
+                android:text="@string/settings_updates_section" />
+
+            <TextView
+                android:id="@+id/settings_update_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@android:color/white"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/settings_update_notes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+            <ProgressBar
+                android:id="@+id/settings_update_progress"
+                style="@android:style/Widget.Material.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:max="100"
+                android:progressTint="@color/accent"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/settings_update_button"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_pill_muted"
+                android:drawableStart="@drawable/ic_update"
+                android:drawablePadding="10dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="20dp"
+                android:text="@string/update_check"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="17sp" />
+
+            <CheckBox
+                android:id="@+id/settings_update_auto"
+                style="@style/SettingsRadio"
+                android:layout_marginTop="8dp"
+                android:text="@string/update_auto" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/update_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/SettingsSection"
+                android:layout_marginTop="32dp"
                 android:text="@string/settings_developer_section" />
 
             <Button

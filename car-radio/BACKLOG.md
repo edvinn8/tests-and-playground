@@ -5,29 +5,11 @@ shipped in.
 
 ## Next up
 
-### In-app updates (Firebase Storage)
-Upload every build to cloud storage; the app finds newer builds, downloads and installs them.
-
-- **Storage layout:** `car-radio/releases/car-radio-<versionCode>.apk` plus `car-radio/latest.json`
-  (`versionCode`, `versionName`, APK path, SHA-256, release notes).
-- **Access:** start with public read (simplest; nothing secret in a radio APK), uploads only
-  with credentials. Optional later: login so only the owner can read.
-- **No Google Play services dependency:** head units often lack them, so talk to Firebase over its
-  REST API (plain HTTPS) instead of the Firebase SDK.
-- **Publishing builds:** a GitHub Actions workflow builds and signs each version and uploads it
-  to Firebase Storage. Needs repo secrets: signing keystore + Firebase service-account key.
-- **Stable signing key (prerequisite):** today's APKs use a throwaway debug key, so every new
-  build session would need an uninstall. A permanent release key (kept in GitHub secrets, never
-  in the repo) fixes that. Switching to it needs one last uninstall/reinstall.
-- **Installing:** Android's PackageInstaller with `REQUEST_INSTALL_PACKAGES`. Expect one
-  confirmation tap per update; after the first in-app update, newer Android versions may allow
-  silent updates.
-- **UI:** Settings → "Updates": current version, "Check now", release notes, "Download & install".
-  Background check (JobScheduler, about daily, on Wi-Fi/any network) with a notification when an
-  update is available.
-- **Firebase plan:** as far as I know, new Cloud Storage buckets need the Blaze (pay-as-you-go)
-  plan; usage this small stays within its free quota. Alternative with no Firebase: GitHub
-  Releases on this public repo.
+### Updates follow-ups
+- Show a dot on the settings button when an update is available (head units may hide notifications).
+- If the phone hotspot shares an IP with many users, GitHub's anonymous API limit (60/hour) can
+  block checks; fall back to the releases Atom feed if that happens.
+- Silent updates: from Android 12, once the app installed itself, Android may skip the confirm tap.
 
 ### UX polish
 - Volume panel: try on the head unit; if the unit ignores Android's media volume, look for a
@@ -46,7 +28,6 @@ Upload every build to cloud storage; the app finds newer builds, downloads and i
 - Recently played list.
 - Record "song title" history per station (what was playing).
 - Equalizer / loudness for car speakers.
-- Login (Firebase Auth via REST) if the update storage should not be public.
 - Unit tests for `SunTimes`, `LogoFinder.bestLogo`, `StationArt.initials`, `NightMode`.
 
 ## Done
@@ -59,3 +40,5 @@ Upload every build to cloud storage; the app finds newer builds, downloads and i
 - 0.6 – Night mode follows sunset/sunrise; settings in night mode; station list loads once per
   start, reload in Settings.
 - 0.7 – Volume panel (3 s auto-hide); list scrolls to the playing station; bigger control icons.
+- 0.8 – In-app updates from GitHub Releases (CI builds and publishes, Settings → Updates,
+  background check with notification).

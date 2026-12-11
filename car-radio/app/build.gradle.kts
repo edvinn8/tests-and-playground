@@ -16,15 +16,28 @@ android {
         // Media3 1.11 needs Android 6.0+. Head units with a current Chrome are newer than that.
         minSdk = 23
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.7.1"
+        versionCode = 10
+        versionName = "0.8.0"
+    }
+
+    // CI signs releases with the permanent key from the CAR_RADIO_KEYSTORE secret, so every
+    // published version installs over the previous one. Local builds fall back to the debug key.
+    val releaseKeystore = System.getenv("CAR_RADIO_KEYSTORE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("CAR_RADIO_KEYSTORE_PASSWORD") ?: "android"
+                keyAlias = System.getenv("CAR_RADIO_KEY_ALIAS") ?: "androiddebugkey"
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // POC: sign release with the debug key so the APK can be sideloaded as-is.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 

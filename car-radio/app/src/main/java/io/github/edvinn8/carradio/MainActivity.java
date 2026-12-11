@@ -1,11 +1,14 @@
 package io.github.edvinn8.carradio;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
 import android.media.AudioManager;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -105,6 +108,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        UpdateJobService.schedule(this);
+        askForNotificationsOnce();
         setContentView(R.layout.activity_main);
         store = new StationStore(this);
         nightMode = new NightMode(this);
@@ -378,6 +383,16 @@ public class MainActivity extends Activity {
     }
 
     /** Keeps the playing station visible in the list when next/previous moves past the screen. */
+    /** Android 13+: ask once for notifications, so background update checks can tell about new versions. */
+    private void askForNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !Updater.get(this).isAutoCheck()) return;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("updates", MODE_PRIVATE);
+        if (prefs.getBoolean("asked_notifications", false)) return;
+        prefs.edit().putBoolean("asked_notifications", true).apply();
+        requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 1);
+    }
+
     private void scrollToPlaying() {
         int position = adapter.positionOf(adapter.playingId);
         if (position < 0) return;
