@@ -27,10 +27,25 @@
             android:layout_height="match_parent"
             android:layout_weight="1" />
 
-        <Button
+        <ImageButton
             android:id="@+id/refresh"
-            style="@style/TabButton"
-            android:text="@string/refresh" />
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/tab_background"
+            android:contentDescription="@string/refresh"
+            android:padding="18dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_refresh" />
+
+        <ImageButton
+            android:id="@+id/open_debug"
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/tab_background"
+            android:contentDescription="@string/debug_title"
+            android:padding="18dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_bug" />
     </LinearLayout>
 
     <FrameLayout
@@ -94,6 +109,15 @@
             style="@style/ControlButton"
             android:contentDescription="@string/next"
             android:src="@drawable/ic_next" />
+
+        <ImageView
+            android:id="@+id/now_logo"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/logo_background"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:layout_marginStart="12dp" />
 
         <LinearLayout
             android:id="@+id/now_playing"

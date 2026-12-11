@@ -7,7 +7,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -16,10 +15,10 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.media3.common.C;
@@ -58,18 +57,18 @@ public class MainActivity extends Activity {
     private List<Station> browseList = new ArrayList<>();
     private boolean loadingBrowse;
     private String lastButton;
-    private int secretTaps;
-    private long firstSecretTapAt;
-    private Toast secretToast;
+    private String nowLogoId;
     /** Shows the latest button the car sent in the status line. */
     private final ButtonLog.Listener buttonListener = entry -> {
-        boolean fromUs = entry.text.contains("from this app") || entry.text.contains("from media notification");
+        boolean fromUs = entry.text.contains("from this app") || entry.text.contains("from system media controls");
         if (ButtonLog.SRC_SESSION.equals(entry.source) || fromUs) return;
         lastButton = entry.source + ": " + entry.text;
         updateNowPlaying();
     };
 
-    private Button tabFavorites, tabBrowse, refresh;
+    private Button tabFavorites, tabBrowse;
+    private View refresh;
+    private ImageView nowLogo;
     private ListView listView;
     private TextView emptyView, stationView, songView, statusView;
     private ProgressBar progress;
@@ -92,6 +91,8 @@ public class MainActivity extends Activity {
         songView = findViewById(R.id.now_song);
         statusView = findViewById(R.id.now_status);
         playStop = findViewById(R.id.play_stop);
+        nowLogo = findViewById(R.id.now_logo);
+        nowLogo.setClipToOutline(true);
 
         adapter = new StationAdapter();
         listView.setAdapter(adapter);
@@ -107,8 +108,8 @@ public class MainActivity extends Activity {
             if (controller != null && controller.getMediaItemCount() > 0) controller.seekToNextMediaItem();
         });
         playStop.setOnClickListener(v -> togglePlayStop());
-        // Easter egg: tap the now-playing text 5 times to open the button debugger.
-        findViewById(R.id.now_playing).setOnClickListener(v -> onSecretTap());
+        findViewById(R.id.open_debug).setOnClickListener(
+                v -> startActivity(new Intent(this, DebugActivity.class)));
 
         browseList = store.getCachedBrowseList();
         showTab(store.getFavorites().isEmpty() ? Tab.BROWSE : Tab.FAVORITES);
@@ -159,23 +160,6 @@ public class MainActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
 
-    private void onSecretTap() {
-        long now = SystemClock.elapsedRealtime();
-        if (now - firstSecretTapAt > 3000) {
-            firstSecretTapAt = now;
-            secretTaps = 0;
-        }
-        secretTaps++;
-        if (secretToast != null) secretToast.cancel();
-        if (secretTaps >= 5) {
-            secretTaps = 0;
-            startActivity(new Intent(this, DebugActivity.class));
-        } else if (secretTaps >= 3) {
-            secretToast = Toast.makeText(this, getString(R.string.debug_taps_left, 5 - secretTaps), Toast.LENGTH_SHORT);
-            secretToast.show();
-        }
-    }
-
     // ---- Playback ----------------------------------------------------------------------------
 
     /** Plays one station; next/previous (and the steering wheel) then move through this list. */
@@ -207,6 +191,7 @@ public class MainActivity extends Activity {
         MediaItem item = controller == null ? null : controller.getCurrentMediaItem();
         String station = item == null ? null : String.valueOf(item.mediaMetadata.title);
         stationView.setText(item == null ? getString(R.string.nothing_playing) : station);
+        updateNowLogo(item);
 
         // While playing, the stream's own metadata (ICY) usually carries "Artist - Song".
         String song = null;
@@ -245,6 +230,20 @@ public class MainActivity extends Activity {
         playStop.setImageResource(playing ? R.drawable.ic_stop : R.drawable.ic_play);
         playStop.setContentDescription(getString(playing ? R.string.stop : R.string.play));
         adapter.setPlayingId(item == null ? null : item.mediaId);
+    }
+
+    private void updateNowLogo(MediaItem item) {
+        String id = item == null ? null : item.mediaId;
+        if (TextUtils.equals(id, nowLogoId)) return;
+        nowLogoId = id;
+        if (item == null) {
+            StationArt.clear(nowLogo);
+            nowLogo.setImageResource(R.drawable.ic_launcher_foreground);
+            return;
+        }
+        android.net.Uri art = item.mediaMetadata.artworkUri;
+        StationArt.load(nowLogo, new Station(item.mediaId, String.valueOf(item.mediaMetadata.title),
+                "", art == null ? "" : art.toString(), "", 0, false));
     }
 
     // ---- Lists -------------------------------------------------------------------------------
@@ -336,6 +335,9 @@ public class MainActivity extends Activity {
             TextView name = view.findViewById(R.id.station_name);
             TextView details = view.findViewById(R.id.station_details);
             ImageButton star = view.findViewById(R.id.star);
+            ImageView logo = view.findViewById(R.id.station_logo);
+            if (convertView == null) logo.setClipToOutline(true);
+            StationArt.load(logo, station);
 
             name.setText(station.name);
             boolean isPlaying = station.id.equals(playingId);

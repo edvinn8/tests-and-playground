@@ -3,7 +3,6 @@ package io.github.edvinn8.carradio;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -23,7 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * In-memory log of every button press and remote command the app sees, from any path:
  * key events on our screens, media-button events and player commands reaching the
  * MediaSession, and vendor broadcasts some head units send. Shown on the hidden
- * debug screen (tap the now-playing bar 5 times) so you can see what the car sends.
+ * debug screen (bug button in the top bar) so you can see what the car sends.
  */
 public final class ButtonLog {
     private static final String TAG = "ButtonLog";
@@ -115,9 +114,6 @@ public final class ButtonLog {
         sb.append(" source=0x").append(Integer.toHexString(e.getSource()));
         if (e.getMetaState() != 0) sb.append(" meta=0x").append(Integer.toHexString(e.getMetaState()));
         if (e.getFlags() != 0) sb.append(" flags=0x").append(Integer.toHexString(e.getFlags()));
-        // Events injected by software (e.g. a head unit's CAN-bus app) are often minutes "old".
-        long age = SystemClock.uptimeMillis() - e.getEventTime();
-        if (age > 1000) sb.append(" age=").append(age).append("ms");
         return sb.toString();
     }
 

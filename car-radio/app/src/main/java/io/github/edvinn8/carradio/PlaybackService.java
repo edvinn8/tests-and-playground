@@ -261,7 +261,11 @@ public class PlaybackService extends MediaSessionService {
 
         /** A readable name for whoever sent a command. */
         private String who(MediaSession mediaSession, MediaSession.ControllerInfo controller) {
-            if (mediaSession.isMediaNotificationController(controller)) return "media notification";
+            // Media3 routes media buttons through its notification controller, so commands
+            // from Bluetooth / steering-wheel keys show up under this name too.
+            if (mediaSession.isMediaNotificationController(controller)) {
+                return "system media controls (notification / media buttons)";
+            }
             String pkg = controller.getPackageName();
             String label = getPackageName().equals(pkg) ? "this app" : pkg;
             if (mediaSession.isAutomotiveController(controller)) label += " [automotive]";

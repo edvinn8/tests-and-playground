@@ -9,7 +9,9 @@ A small native Android internet radio meant for an Android car head unit (multim
 - **Steering-wheel buttons:** playback runs in a `MediaSessionService` (AndroidX Media3), which is
   what Android sends media buttons (play/pause, next, previous) to. The bottom bar shows
   "last button: KEYCODE_…" so you can see which buttons the car actually sends.
-- **Button debugger (hidden):** tap the now-playing text 5 times. It logs every way a press can
+- **Station logos:** the directory's logo when it has a working one, otherwise a colored tile
+  with the station's initials (the same color every time). Loaded and cached with Glide.
+- **Button debugger:** the bug button in the top bar. It logs every way a press can
   reach the app, with timestamps, so we know what the car sends before mapping buttons to features:
   - `KEY`: raw key events delivered to the app's screens (key code, scan code, hold time, input device)
   - `MEDIA BUTTON`: media-button events that reach the MediaSession, and which app sent them
@@ -60,6 +62,7 @@ Or open the `car-radio` folder in Android Studio.
 | `PlaybackService.java` | ExoPlayer + MediaSession: background playback, media buttons, reconnect, resume |
 | `MainActivity.java` | The screen: two lists and the now-playing bar, talks to the service through a `MediaController` |
 | `ButtonLog.java` / `DebugActivity.java` | Button debugger: shared event log and the hidden screen |
+| `StationArt.java` | Station logos (Glide) and the initials-tile fallback |
 | `StationStore.java` | Favorites, last playlist, radio-browser.info fetch + cache |
 | `Station.java` | Station model and conversion to Media3 `MediaItem` |
 

@@ -27,10 +27,25 @@
             android:layout_height="match_parent"
             android:layout_weight="1" />
 
-        <Button
+        <ImageButton
             android:id="@+id/refresh"
-            style="@style/TabButton"
-            android:text="@string/refresh" />
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/tab_background"
+            android:contentDescription="@string/refresh"
+            android:padding="18dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_refresh" />
+
+        <ImageButton
+            android:id="@+id/open_debug"
+            android:layout_width="64dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/tab_background"
+            android:contentDescription="@string/debug_title"
+            android:padding="18dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_bug" />
     </LinearLayout>
 
     <FrameLayout
@@ -74,42 +89,59 @@
         android:paddingTop="12dp">
 
         <LinearLayout
-            android:id="@+id/now_playing"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
-            <TextView
-                android:id="@+id/now_station"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@android:color/white"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/now_logo"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/logo_background"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter" />
 
-            <TextView
-                android:id="@+id/now_song"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:id="@+id/now_playing"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:ellipsize="marquee"
-                android:marqueeRepeatLimit="marquee_forever"
-                android:singleLine="true"
-                android:textColor="@color/accent"
-                android:textSize="18sp"
-                android:visibility="gone" />
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/now_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="2"
-                android:ellipsize="end"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp" />
+                <TextView
+                    android:id="@+id/now_station"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/now_song"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="marquee"
+                    android:marqueeRepeatLimit="marquee_forever"
+                    android:singleLine="true"
+                    android:textColor="@color/accent"
+                    android:textSize="18sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/now_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout

@@ -4,15 +4,20 @@ plugins {
 
 android {
     namespace = "io.github.edvinn8.carradio"
-    compileSdk = 36
+    // Glide 5 needs compileSdk 37+. This only affects compiling; minSdk decides which devices run it.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.edvinn8.carradio"
         // Media3 1.11 needs Android 6.0+. Head units with a current Chrome are newer than that.
         minSdk = 23
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
 
     buildTypes {
@@ -34,4 +39,5 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-session:$media3")
+    implementation("com.github.bumptech.glide:glide:5.0.10")
 }

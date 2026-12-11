@@ -27,7 +27,7 @@ import java.util.Locale;
 /**
  * Hidden "developer tools" screen: shows every button press and remote command the app
  * receives, so we can see what the steering wheel actually sends and map it to features.
- * Open it by tapping the now-playing text on the main screen 5 times.
+ * Opened from the bug button in the top bar.
  */
 public class DebugActivity extends Activity {
     private TextView lastView;
