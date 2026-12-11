@@ -16,8 +16,8 @@ android {
         // Media3 1.11 needs Android 6.0+. Head units with a current Chrome are newer than that.
         minSdk = 23
         targetSdk = 36
-        versionCode = 11
-        versionName = "0.8.1"
+        versionCode = 12
+        versionName = "0.8.2"
     }
 
     // CI signs releases with the permanent key from the CAR_RADIO_KEYSTORE secret, so every
