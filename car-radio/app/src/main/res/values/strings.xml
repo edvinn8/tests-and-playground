@@ -37,6 +37,13 @@
     <string name="settings_developer_section">Developer</string>
     <string name="settings_debugger">Button debugger</string>
     <string name="settings_version">Car Radio %1$s</string>
+    <string name="volume_title">Volume</string>
+    <string name="volume_mute">Mute</string>
+    <string name="volume_unmute">Unmute</string>
+    <string name="volume_down">Volume down</string>
+    <string name="volume_up">Volume up</string>
+    <string name="volume_value">%1$d / %2$d</string>
+    <string name="volume_fixed">This device sets the volume itself; use the head unit\'s own volume control.</string>
     <string name="now_on_air">Now on air</string>
     <string name="state_live">● LIVE</string>
     <string name="state_connecting">CONNECTING…</string>

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -75,7 +76,8 @@ public class MainActivity extends Activity {
     private List<Station> browseList = new ArrayList<>();
     private boolean loadingBrowse;
     private boolean night;
-    private String logoId;
+    /** Station whose logo is shown; "" until the first update so the placeholder gets drawn. */
+    private String logoId = "";
     private int dotsCount = -1, dotsIndex = -1;
 
     // Day views
@@ -90,6 +92,7 @@ public class MainActivity extends Activity {
     private ImageView nowLogo;
     private ImageButton playStop, nowStar;
     private StationAdapter adapter;
+    private VolumePanel volumePanel;
 
     // Night views
     private View nightRoot;
@@ -132,6 +135,12 @@ public class MainActivity extends Activity {
         nightDots = findViewById(R.id.night_dots);
         nowLogo.setClipToOutline(true);
         nightLogo.setClipToOutline(true);
+
+        // Hardware volume keys control the radio, not the ringer, while the app is open.
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
+        volumePanel = new VolumePanel(this);
+        findViewById(R.id.open_volume).setOnClickListener(v -> volumePanel.show());
+        findViewById(R.id.night_volume).setOnClickListener(v -> volumePanel.show());
 
         adapter = new StationAdapter();
         listView.setAdapter(adapter);
@@ -197,6 +206,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        volumePanel.hide();
         mainHandler.removeCallbacks(nightCheck);
         super.onPause();
     }
@@ -218,6 +228,11 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         ButtonLog.add(ButtonLog.SRC_KEY, "main screen: " + ButtonLog.describe(event));
+        int code = event.getKeyCode();
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
+                || code == KeyEvent.KEYCODE_VOLUME_MUTE) {
+            volumePanel.onHardwareVolumeKey();
+        }
         return super.dispatchKeyEvent(event);
     }
 
@@ -359,7 +374,24 @@ public class MainActivity extends Activity {
         updateNeighbours();
 
         updateLogos(item);
-        adapter.setPlayingId(item == null ? null : item.mediaId);
+        if (adapter.setPlayingId(item == null ? null : item.mediaId)) scrollToPlaying();
+    }
+
+    /** Keeps the playing station visible in the list when next/previous moves past the screen. */
+    private void scrollToPlaying() {
+        int position = adapter.positionOf(adapter.playingId);
+        if (position < 0) return;
+        listView.post(() -> {
+            int first = listView.getFirstVisiblePosition();
+            int last = listView.getLastVisiblePosition();
+            // Fully visible already (the edge rows can be cut off): leave the list alone.
+            if (position > first && position < last) return;
+            if (Math.abs(position - (position < first ? first : last)) > 8) {
+                listView.setSelection(Math.max(0, position - 1)); // Far away: jump.
+            } else {
+                listView.smoothScrollToPositionFromTop(position, listView.getHeight() / 3, 250);
+            }
+        });
     }
 
     /** Night mode's edge zones show which station they go to, plus a position indicator. */
@@ -438,6 +470,7 @@ public class MainActivity extends Activity {
             loadBrowseList();
         }
         refreshList();
+        scrollToPlaying();
     }
 
     private void refreshList() {
@@ -486,7 +519,7 @@ public class MainActivity extends Activity {
     private final class StationAdapter extends BaseAdapter {
         List<Station> stations = Collections.emptyList();
         private Set<String> favoriteIds = Collections.emptySet();
-        private String playingId;
+        String playingId;
 
         void setStations(List<Station> stations, Set<String> favoriteIds) {
             this.stations = stations;
@@ -494,11 +527,18 @@ public class MainActivity extends Activity {
             notifyDataSetChanged();
         }
 
-        void setPlayingId(String id) {
-            if (!TextUtils.equals(id, playingId)) {
-                playingId = id;
-                notifyDataSetChanged();
-            }
+        /** Returns true if the playing station changed. */
+        boolean setPlayingId(String id) {
+            if (TextUtils.equals(id, playingId)) return false;
+            playingId = id;
+            notifyDataSetChanged();
+            return true;
+        }
+
+        int positionOf(String id) {
+            if (id == null) return -1;
+            for (int i = 0; i < stations.size(); i++) if (stations.get(i).id.equals(id)) return i;
+            return -1;
         }
 
         @Override public int getCount() { return stations.size(); }

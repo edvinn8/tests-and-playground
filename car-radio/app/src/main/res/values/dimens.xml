@@ -20,4 +20,5 @@
     <dimen name="night_song">18sp</dimen>
     <dimen name="night_play">64dp</dimen>
     <dimen name="night_play_padding">18dp</dimen>
+    <dimen name="volume_card_margin">24dp</dimen>
 </resources>

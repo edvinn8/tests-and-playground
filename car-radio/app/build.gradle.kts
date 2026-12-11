@@ -16,8 +16,8 @@ android {
         // Media3 1.11 needs Android 6.0+. Head units with a current Chrome are newer than that.
         minSdk = 23
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.6.0"
+        versionCode = 9
+        versionName = "0.7.1"
     }
 
     buildTypes {

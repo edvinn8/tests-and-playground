@@ -1,0 +1,4 @@
+<resources>
+    <!-- Keep the volume card a comfortable width on wide head-unit screens. -->
+    <dimen name="volume_card_margin">160dp</dimen>
+</resources>

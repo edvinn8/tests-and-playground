@@ -90,7 +90,7 @@
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/night_mode"
                     android:padding="12dp"
-                    android:scaleType="centerInside"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_moon"
                     android:tint="@color/text_secondary" />
 
@@ -101,7 +101,7 @@
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/settings_title"
                     android:padding="12dp"
-                    android:scaleType="centerInside"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_settings"
                     android:tint="@color/text_secondary" />
             </LinearLayout>
@@ -150,7 +150,7 @@
                 android:background="@drawable/bg_circle_surface"
                 android:contentDescription="@string/previous"
                 android:padding="@dimen/day_prev_padding"
-                android:scaleType="centerInside"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_prev"
                 android:tint="@android:color/white" />
 
@@ -163,7 +163,7 @@
                 android:background="@drawable/bg_circle_accent"
                 android:contentDescription="@string/play"
                 android:padding="@dimen/day_play_padding"
-                android:scaleType="centerInside"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_play"
                 android:tint="@color/background" />
 
@@ -174,7 +174,7 @@
                 android:background="@drawable/bg_circle_surface"
                 android:contentDescription="@string/next"
                 android:padding="@dimen/day_prev_padding"
-                android:scaleType="centerInside"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_next"
                 android:tint="@android:color/white" />
 
@@ -184,13 +184,24 @@
                 android:layout_weight="1" />
 
             <ImageButton
+                android:id="@+id/open_volume"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/volume_title"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_volume"
+                android:tint="@android:color/white" />
+
+            <ImageButton
                 android:id="@+id/now_star"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/favorite"
                 android:padding="14dp"
-                android:scaleType="centerInside"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_star_border" />
         </LinearLayout>
     </LinearLayout>
@@ -261,4 +272,6 @@
 </LinearLayout>
 
     <include layout="@layout/night_mode" />
+
+    <include layout="@layout/volume_panel" />
 </FrameLayout>
