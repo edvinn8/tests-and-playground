@@ -1,18 +1,30 @@
 package io.github.edvinn8.carradio;
 
+import android.Manifest;
 import android.app.Activity;
-import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.format.DateFormat;
+import android.text.format.DateUtils;
 import android.widget.Button;
+import android.view.View;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+
+import java.io.IOException;
+import java.util.List;
+
 /** Settings: automatic day/night switching, plus developer tools. More settings go here later. */
 public class SettingsActivity extends Activity {
+    private static final int REQUEST_LOCATION = 1;
+
     private NightMode nightMode;
-    private Button startButton, endButton;
+    private TextView sunInfo;
+    private View useLocation;
+    private StationStore store;
+    private TextView stationsInfo;
+    private Button reload;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,22 +33,27 @@ public class SettingsActivity extends Activity {
         nightMode = new NightMode(this);
 
         findViewById(R.id.settings_back).setOnClickListener(v -> finish());
+        sunInfo = findViewById(R.id.night_sun_info);
+        useLocation = findViewById(R.id.night_use_location);
+        useLocation.setOnClickListener(v -> askForLocation());
 
         RadioGroup modes = findViewById(R.id.night_mode_group);
         String mode = nightMode.getMode();
         modes.check(NightMode.SYSTEM.equals(mode) ? R.id.night_mode_system
-                : NightMode.SCHEDULE.equals(mode) ? R.id.night_mode_schedule : R.id.night_mode_manual);
+                : NightMode.SUN.equals(mode) ? R.id.night_mode_sun : R.id.night_mode_manual);
         modes.setOnCheckedChangeListener((group, checkedId) -> {
-            nightMode.setMode(checkedId == R.id.night_mode_system ? NightMode.SYSTEM
-                    : checkedId == R.id.night_mode_schedule ? NightMode.SCHEDULE : NightMode.MANUAL);
-            updateSchedule();
+            String selected = checkedId == R.id.night_mode_system ? NightMode.SYSTEM
+                    : checkedId == R.id.night_mode_sun ? NightMode.SUN : NightMode.MANUAL;
+            nightMode.setMode(selected);
+            if (NightMode.SUN.equals(selected) && !nightMode.hasLocationPermission()) askForLocation();
+            updateSunInfo();
         });
 
-        startButton = findViewById(R.id.night_start);
-        endButton = findViewById(R.id.night_end);
-        startButton.setOnClickListener(v -> pickTime(true));
-        endButton.setOnClickListener(v -> pickTime(false));
-        updateSchedule();
+        store = new StationStore(this);
+        stationsInfo = findViewById(R.id.settings_stations_info);
+        reload = findViewById(R.id.settings_reload);
+        reload.setOnClickListener(v -> reloadStations());
+        updateStationsInfo();
 
         findViewById(R.id.settings_debugger).setOnClickListener(
                 v -> startActivity(new Intent(this, DebugActivity.class)));
@@ -44,25 +61,77 @@ public class SettingsActivity extends Activity {
                 getString(R.string.settings_version, BuildConfigHolder.versionName(this)));
     }
 
-    private void updateSchedule() {
-        startButton.setText(NightMode.format(nightMode.getStartMinutes()));
-        endButton.setText(NightMode.format(nightMode.getEndMinutes()));
-        boolean enabled = NightMode.SCHEDULE.equals(nightMode.getMode());
-        startButton.setEnabled(enabled);
-        endButton.setEnabled(enabled);
-        findViewById(R.id.night_schedule_row).setAlpha(enabled ? 1f : 0.4f);
+    @Override
+    protected void onResume() {
+        super.onResume();
+        nightMode.refreshLocation();
+        updateSunInfo();
     }
 
-    private void pickTime(boolean start) {
-        int current = start ? nightMode.getStartMinutes() : nightMode.getEndMinutes();
-        new TimePickerDialog(this, (view, hour, minute) -> {
-            int value = hour * 60 + minute;
-            if (start) {
-                nightMode.setSchedule(value, nightMode.getEndMinutes());
-            } else {
-                nightMode.setSchedule(nightMode.getStartMinutes(), value);
+    private void askForLocation() {
+        requestPermissions(new String[] {Manifest.permission.ACCESS_COARSE_LOCATION}, REQUEST_LOCATION);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        nightMode.refreshLocation();
+        updateSunInfo();
+    }
+
+    private void updateSunInfo() {
+        boolean sun = NightMode.SUN.equals(nightMode.getMode());
+        sunInfo.setVisibility(sun ? View.VISIBLE : View.GONE);
+        useLocation.setVisibility(sun && !nightMode.hasLocationPermission() ? View.VISIBLE : View.GONE);
+        if (!sun) return;
+        SunTimes today = nightMode.today();
+        String times;
+        if (today.alwaysUp) {
+            times = getString(R.string.settings_sun_always_up);
+        } else if (today.alwaysDown) {
+            times = getString(R.string.settings_sun_always_down);
+        } else {
+            times = getString(R.string.settings_sun_times,
+                    NightMode.format(today.sunriseMinutes), NightMode.format(today.sunsetMinutes));
+        }
+        String where;
+        if (nightMode.hasDeviceLocation()) {
+            where = getString(R.string.settings_sun_here);
+        } else if (nightMode.hasLocationPermission()) {
+            where = getString(R.string.settings_sun_waiting);
+        } else {
+            where = getString(R.string.settings_sun_default);
+        }
+        sunInfo.setText(times + "\n" + where);
+    }
+
+    private void updateStationsInfo() {
+        long updated = store.getBrowseUpdatedAt();
+        stationsInfo.setText(updated == 0 ? getString(R.string.settings_stations_never)
+                : getString(R.string.settings_stations_info, store.getCachedBrowseList().size(),
+                        DateUtils.getRelativeTimeSpanString(updated)));
+    }
+
+    private void reloadStations() {
+        reload.setEnabled(false);
+        stationsInfo.setText(R.string.settings_reloading);
+        new Thread(() -> {
+            String error = null;
+            try {
+                List<Station> fresh = store.fetchBrowseList();
+                store.updateFavoritesFrom(fresh);
+            } catch (IOException e) {
+                error = e.getMessage();
             }
-            updateSchedule();
-        }, current / 60, current % 60, DateFormat.is24HourFormat(this)).show();
+            String finalError = error;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                reload.setEnabled(true);
+                updateStationsInfo();
+                if (finalError != null) {
+                    stationsInfo.setText(getString(R.string.settings_reload_failed, finalError));
+                }
+            });
+        }).start();
     }
 }

@@ -41,14 +41,4 @@
         <item name="android:buttonTint">@color/accent</item>
     </style>
 
-    <style name="SettingsTimeButton">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">52dp</item>
-        <item name="android:layout_marginStart">12dp</item>
-        <item name="android:layout_marginEnd">12dp</item>
-        <item name="android:minWidth">96dp</item>
-        <item name="android:background">@drawable/bg_pill_muted</item>
-        <item name="android:textColor">@android:color/white</item>
-        <item name="android:textSize">20sp</item>
-    </style>
 </resources>

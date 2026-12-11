@@ -33,6 +33,7 @@ public final class StationStore {
     private static final String KEY_LAST_PLAYLIST = "last_playlist";
     private static final String KEY_LAST_INDEX = "last_index";
     private static final String BROWSE_CACHE = "browse_cache.json";
+    private static final String KEY_BROWSE_UPDATED = "browse_updated_at";
 
     /** radio-browser.info is a free, community-run directory with several mirrors. */
     private static final String[] API_HOSTS = {
@@ -132,6 +133,11 @@ public final class StationStore {
         }
     }
 
+    /** When the station list was last downloaded (millis), or 0 if never. */
+    public long getBrowseUpdatedAt() {
+        return prefs.getLong(KEY_BROWSE_UPDATED, 0);
+    }
+
     /** Fetches the most-listened stations of the country. Blocking: call off the main thread. */
     public List<Station> fetchBrowseList() throws IOException {
         IOException lastError = null;
@@ -144,6 +150,7 @@ public final class StationStore {
                 try (FileOutputStream out = new FileOutputStream(new File(context.getFilesDir(), BROWSE_CACHE))) {
                     out.write(toJson(stations).getBytes(StandardCharsets.UTF_8));
                 }
+                prefs.edit().putLong(KEY_BROWSE_UPDATED, System.currentTimeMillis()).apply();
                 return stations;
             } catch (IOException | JSONException e) {
                 Log.w(TAG, "Fetching from " + host + " failed", e);

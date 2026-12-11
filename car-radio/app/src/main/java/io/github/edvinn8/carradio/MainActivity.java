@@ -79,7 +79,9 @@ public class MainActivity extends Activity {
     private int dotsCount = -1, dotsIndex = -1;
 
     // Day views
-    private View dayRoot, refresh;
+    private View dayRoot;
+    /** The station list is fetched once per app start; it rarely changes. Settings can reload it. */
+    private static boolean fetchedThisRun;
     private Button tabFavorites, tabBrowse;
     private ListView listView;
     private TextView emptyView, nowState, nowStation, nowDetails, nowSong;
@@ -107,7 +109,6 @@ public class MainActivity extends Activity {
         dayRoot = findViewById(R.id.day_root);
         tabFavorites = findViewById(R.id.tab_favorites);
         tabBrowse = findViewById(R.id.tab_browse);
-        refresh = findViewById(R.id.refresh);
         listView = findViewById(R.id.list);
         emptyView = findViewById(R.id.empty);
         progress = findViewById(R.id.progress);
@@ -138,7 +139,6 @@ public class MainActivity extends Activity {
 
         tabFavorites.setOnClickListener(v -> showTab(Tab.FAVORITES));
         tabBrowse.setOnClickListener(v -> showTab(Tab.BROWSE));
-        refresh.setOnClickListener(v -> loadBrowseList());
         findViewById(R.id.prev).setOnClickListener(v -> previous());
         findViewById(R.id.next).setOnClickListener(v -> next());
         findViewById(R.id.night_prev).setOnClickListener(v -> previous());
@@ -150,11 +150,15 @@ public class MainActivity extends Activity {
         findViewById(R.id.night_day_toggle).setOnClickListener(v -> setNightByUser(false));
         // "Stations" in night mode: back to the day screen with its list.
         findViewById(R.id.night_stations).setOnClickListener(v -> setNightByUser(false));
-        findViewById(R.id.open_settings).setOnClickListener(
-                v -> startActivity(new Intent(this, SettingsActivity.class)));
+        findViewById(R.id.open_settings).setOnClickListener(v -> openSettings());
+        findViewById(R.id.night_settings).setOnClickListener(v -> openSettings());
 
         browseList = store.getCachedBrowseList();
         showTab(store.getFavorites().isEmpty() ? Tab.BROWSE : Tab.FAVORITES);
+        if (!fetchedThisRun) {
+            fetchedThisRun = true;
+            loadBrowseList(); // Quietly in the background; the saved list shows meanwhile.
+        }
         updateNowPlaying();
     }
 
@@ -185,7 +189,9 @@ public class MainActivity extends Activity {
         super.onResume();
         // Settings may have changed, and scheduled night mode needs the clock checked.
         mainHandler.removeCallbacks(nightCheck);
+        nightMode.refreshLocation();
         nightCheck.run();
+        if (!loadingBrowse) browseList = store.getCachedBrowseList();
         refreshList();
     }
 
@@ -213,6 +219,10 @@ public class MainActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         ButtonLog.add(ButtonLog.SRC_KEY, "main screen: " + ButtonLog.describe(event));
         return super.dispatchKeyEvent(event);
+    }
+
+    private void openSettings() {
+        startActivity(new Intent(this, SettingsActivity.class));
     }
 
     // ---- Night mode -------------------------------------------------------------------------
@@ -424,7 +434,6 @@ public class MainActivity extends Activity {
         tab = newTab;
         tabFavorites.setSelected(tab == Tab.FAVORITES);
         tabBrowse.setSelected(tab == Tab.BROWSE);
-        refresh.setVisibility(tab == Tab.BROWSE ? View.VISIBLE : View.GONE);
         if (tab == Tab.BROWSE && browseList.isEmpty() && !loadingBrowse) {
             loadBrowseList();
         }
@@ -447,7 +456,6 @@ public class MainActivity extends Activity {
     private void loadBrowseList() {
         if (loadingBrowse) return;
         loadingBrowse = true;
-        refresh.setEnabled(false);
         refreshList();
         background.execute(() -> {
             List<Station> result = null;
@@ -462,12 +470,9 @@ public class MainActivity extends Activity {
             mainHandler.post(() -> {
                 if (isDestroyed()) return;
                 loadingBrowse = false;
-                refresh.setEnabled(true);
                 if (finalResult != null) {
                     browseList = finalResult;
                     store.updateFavoritesFrom(finalResult);
-                } else if (browseList.isEmpty()) {
-                    emptyView.setText(getString(R.string.load_failed, finalError));
                 }
                 refreshList();
                 if (finalResult == null && browseList.isEmpty()) {

@@ -222,15 +222,6 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1" />
 
-            <ImageButton
-                android:id="@+id/refresh"
-                android:layout_width="56dp"
-                android:layout_height="match_parent"
-                android:background="@drawable/tab_background"
-                android:contentDescription="@string/refresh"
-                android:padding="16dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_refresh" />
         </LinearLayout>
 
         <FrameLayout
