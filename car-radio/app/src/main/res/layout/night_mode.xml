@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night mode (direction C): near-black, dimmed, big edge zones for previous/next. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/night_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/night_background"
+    android:orientation="horizontal"
+    android:visibility="gone">
+
+    <Button
+        android:id="@+id/night_prev"
+        android:layout_width="@dimen/night_zone_width"
+        android:layout_height="match_parent"
+        android:background="@color/night_zone"
+        android:contentDescription="@string/previous"
+        android:drawableTop="@drawable/ic_chevron_left"
+        android:drawablePadding="8dp"
+        android:drawableTint="@color/night_text_secondary"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="8dp"
+        android:textAllCaps="false"
+        android:textColor="@color/night_text_secondary"
+        android:textSize="15sp" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/night_divider" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/night_stations"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_pill_night"
+                android:drawableStart="@drawable/ic_list"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/night_text_secondary"
+                android:paddingStart="16dp"
+                android:paddingEnd="18dp"
+                android:text="@string/night_stations"
+                android:textAllCaps="false"
+                android:textColor="@color/night_text"
+                android:textSize="16sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/night_day_toggle"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/day_mode"
+                android:padding="14dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_sun"
+                android:tint="@color/night_text_secondary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/night_logo"
+                android:layout_width="@dimen/night_logo"
+                android:layout_height="@dimen/night_logo"
+                android:alpha="0.85"
+                android:background="@drawable/logo_background"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/night_station"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="2"
+                android:textColor="@color/night_text"
+                android:textSize="@dimen/night_title"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/night_song"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="2"
+                android:textColor="@color/night_accent"
+                android:textSize="@dimen/night_song" />
+
+            <TextView
+                android:id="@+id/night_status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="@color/night_text_secondary"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/night_play_stop"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@drawable/bg_circle_night"
+            android:contentDescription="@string/play"
+            android:padding="28dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_play"
+            android:tint="@color/night_accent" />
+
+        <LinearLayout
+            android:id="@+id/night_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="8dp"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/night_divider" />
+
+    <Button
+        android:id="@+id/night_next"
+        android:layout_width="@dimen/night_zone_width"
+        android:layout_height="match_parent"
+        android:background="@color/night_zone"
+        android:contentDescription="@string/next"
+        android:drawableTop="@drawable/ic_chevron_right"
+        android:drawablePadding="8dp"
+        android:drawableTint="@color/night_text_secondary"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:padding="8dp"
+        android:textAllCaps="false"
+        android:textColor="@color/night_text_secondary"
+        android:textSize="15sp" />
+</LinearLayout>

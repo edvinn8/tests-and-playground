@@ -1,4 +1,8 @@
 <resources>
-    <dimen name="tab_padding">24dp</dimen>
-    <dimen name="tab_text">20sp</dimen>
+    <dimen name="tab_padding">16dp</dimen>
+    <dimen name="tab_text">17sp</dimen>
+    <dimen name="night_zone_width">168dp</dimen>
+    <dimen name="night_title">56sp</dimen>
+    <dimen name="night_song">24sp</dimen>
+    <dimen name="night_logo">112dp</dimen>
 </resources>

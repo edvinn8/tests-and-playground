@@ -2,6 +2,17 @@
     <color name="background">#FF0F1216</color>
     <color name="surface">#FF1A1F26</color>
     <color name="accent">#FFFFB020</color>
+    <color name="accent_bg">#FF3A2A06</color>
     <color name="tab_selected">#FF2E3642</color>
     <color name="text_secondary">#FFA0A8B4</color>
+
+    <!-- Night mode: near-black, dimmed text and accent, less glare in a dark car. -->
+    <color name="night_background">#FF000000</color>
+    <color name="night_zone">#FF0A0C0F</color>
+    <color name="night_divider">#FF1A1F26</color>
+    <color name="night_button">#FF12161B</color>
+    <color name="night_text">#FFE6E8EB</color>
+    <color name="night_text_secondary">#FF8A929E</color>
+    <color name="night_accent">#FFD9A034</color>
+    <color name="night_dot">#FF3A4350</color>
 </resources>

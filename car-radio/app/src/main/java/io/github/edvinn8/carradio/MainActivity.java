@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,6 +17,7 @@ import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -41,58 +43,94 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** The screen: two station lists (My stations / Serbia) and a now-playing bar. */
+/**
+ * The main screen. Day mode ("now playing first"): a large now-playing area with a scrollable
+ * station list beside it. Night mode: near-black, dimmed, with the screen edges as big
+ * previous/next zones. Night mode is switched by the moon/sun button or automatically
+ * (see {@link NightMode} and Settings).
+ */
 public class MainActivity extends Activity {
     private enum Tab { FAVORITES, BROWSE }
+
+    private static final long NIGHT_CHECK_INTERVAL_MS = 30_000;
+    private static final int MAX_DOTS = 12;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Executor mainExecutor = mainHandler::post;
     private final ExecutorService background = Executors.newSingleThreadExecutor();
+    private final Runnable nightCheck = new Runnable() {
+        @Override
+        public void run() {
+            applyNightMode();
+            mainHandler.postDelayed(this, NIGHT_CHECK_INTERVAL_MS);
+        }
+    };
 
     private StationStore store;
+    private NightMode nightMode;
     private ListenableFuture<MediaController> controllerFuture;
     private MediaController controller;
 
     private Tab tab = Tab.FAVORITES;
     private List<Station> browseList = new ArrayList<>();
     private boolean loadingBrowse;
-    private String lastButton;
-    private String nowLogoId;
-    /** Shows the latest button the car sent in the status line. */
-    private final ButtonLog.Listener buttonListener = entry -> {
-        boolean fromUs = entry.text.contains("from this app") || entry.text.contains("from system media controls");
-        if (ButtonLog.SRC_SESSION.equals(entry.source) || fromUs) return;
-        lastButton = entry.source + ": " + entry.text;
-        updateNowPlaying();
-    };
+    private boolean night;
+    private String logoId;
+    private int dotsCount = -1, dotsIndex = -1;
 
+    // Day views
+    private View dayRoot, refresh;
     private Button tabFavorites, tabBrowse;
-    private View refresh;
-    private ImageView nowLogo;
     private ListView listView;
-    private TextView emptyView, stationView, songView, statusView;
+    private TextView emptyView, nowState, nowStation, nowDetails, nowSong;
+    private View nowSongBlock;
     private ProgressBar progress;
-    private ImageButton playStop;
+    private ImageView nowLogo;
+    private ImageButton playStop, nowStar;
     private StationAdapter adapter;
+
+    // Night views
+    private View nightRoot;
+    private Button nightPrev, nightNext;
+    private TextView nightStation, nightSong, nightStatus;
+    private ImageView nightLogo;
+    private ImageButton nightPlayStop;
+    private LinearLayout nightDots;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         store = new StationStore(this);
+        nightMode = new NightMode(this);
 
+        dayRoot = findViewById(R.id.day_root);
         tabFavorites = findViewById(R.id.tab_favorites);
         tabBrowse = findViewById(R.id.tab_browse);
         refresh = findViewById(R.id.refresh);
         listView = findViewById(R.id.list);
         emptyView = findViewById(R.id.empty);
         progress = findViewById(R.id.progress);
-        stationView = findViewById(R.id.now_station);
-        songView = findViewById(R.id.now_song);
-        statusView = findViewById(R.id.now_status);
-        playStop = findViewById(R.id.play_stop);
         nowLogo = findViewById(R.id.now_logo);
+        nowState = findViewById(R.id.now_state);
+        nowStation = findViewById(R.id.now_station);
+        nowDetails = findViewById(R.id.now_details);
+        nowSongBlock = findViewById(R.id.now_song_block);
+        nowSong = findViewById(R.id.now_song);
+        playStop = findViewById(R.id.play_stop);
+        nowStar = findViewById(R.id.now_star);
+
+        nightRoot = findViewById(R.id.night_root);
+        nightPrev = findViewById(R.id.night_prev);
+        nightNext = findViewById(R.id.night_next);
+        nightStation = findViewById(R.id.night_station);
+        nightSong = findViewById(R.id.night_song);
+        nightStatus = findViewById(R.id.night_status);
+        nightLogo = findViewById(R.id.night_logo);
+        nightPlayStop = findViewById(R.id.night_play_stop);
+        nightDots = findViewById(R.id.night_dots);
         nowLogo.setClipToOutline(true);
+        nightLogo.setClipToOutline(true);
 
         adapter = new StationAdapter();
         listView.setAdapter(adapter);
@@ -101,15 +139,19 @@ public class MainActivity extends Activity {
         tabFavorites.setOnClickListener(v -> showTab(Tab.FAVORITES));
         tabBrowse.setOnClickListener(v -> showTab(Tab.BROWSE));
         refresh.setOnClickListener(v -> loadBrowseList());
-        findViewById(R.id.prev).setOnClickListener(v -> {
-            if (controller != null && controller.getMediaItemCount() > 0) controller.seekToPreviousMediaItem();
-        });
-        findViewById(R.id.next).setOnClickListener(v -> {
-            if (controller != null && controller.getMediaItemCount() > 0) controller.seekToNextMediaItem();
-        });
+        findViewById(R.id.prev).setOnClickListener(v -> previous());
+        findViewById(R.id.next).setOnClickListener(v -> next());
+        nightPrev.setOnClickListener(v -> previous());
+        nightNext.setOnClickListener(v -> next());
         playStop.setOnClickListener(v -> togglePlayStop());
-        findViewById(R.id.open_debug).setOnClickListener(
-                v -> startActivity(new Intent(this, DebugActivity.class)));
+        nightPlayStop.setOnClickListener(v -> togglePlayStop());
+        nowStar.setOnClickListener(v -> toggleCurrentFavorite());
+        findViewById(R.id.night_toggle).setOnClickListener(v -> setNightByUser(true));
+        findViewById(R.id.night_day_toggle).setOnClickListener(v -> setNightByUser(false));
+        // "Stations" in night mode: back to the day screen with its list.
+        findViewById(R.id.night_stations).setOnClickListener(v -> setNightByUser(false));
+        findViewById(R.id.open_settings).setOnClickListener(
+                v -> startActivity(new Intent(this, SettingsActivity.class)));
 
         browseList = store.getCachedBrowseList();
         showTab(store.getFavorites().isEmpty() ? Tab.BROWSE : Tab.FAVORITES);
@@ -121,12 +163,11 @@ public class MainActivity extends Activity {
         super.onStart();
         SessionToken token = new SessionToken(this, new ComponentName(this, PlaybackService.class));
         controllerFuture = new MediaController.Builder(this, token).buildAsync();
-        ButtonLog.addListener(buttonListener);
         controllerFuture.addListener(() -> {
             try {
                 controller = controllerFuture.get();
             } catch (ExecutionException | InterruptedException e) {
-                statusView.setText(getString(R.string.status_error, String.valueOf(e.getMessage())));
+                nowDetails.setText(getString(R.string.status_error, String.valueOf(e.getMessage())));
                 return;
             }
             controller.addListener(new Player.Listener() {
@@ -140,8 +181,22 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // Settings may have changed, and scheduled night mode needs the clock checked.
+        mainHandler.removeCallbacks(nightCheck);
+        nightCheck.run();
+        refreshList();
+    }
+
+    @Override
+    protected void onPause() {
+        mainHandler.removeCallbacks(nightCheck);
+        super.onPause();
+    }
+
+    @Override
     protected void onStop() {
-        ButtonLog.removeListener(buttonListener);
         MediaController.releaseFuture(controllerFuture);
         controller = null;
         super.onStop();
@@ -160,6 +215,24 @@ public class MainActivity extends Activity {
         return super.dispatchKeyEvent(event);
     }
 
+    // ---- Night mode -------------------------------------------------------------------------
+
+    private void setNightByUser(boolean value) {
+        nightMode.setNightByUser(value);
+        applyNightMode();
+    }
+
+    private void applyNightMode() {
+        boolean wanted = nightMode.isNight();
+        if (wanted == night && dayRoot.getVisibility() != nightRoot.getVisibility()) return;
+        night = wanted;
+        dayRoot.setVisibility(night ? View.GONE : View.VISIBLE);
+        nightRoot.setVisibility(night ? View.VISIBLE : View.GONE);
+        int bars = getColor(night ? R.color.night_background : R.color.background);
+        getWindow().setStatusBarColor(bars);
+        getWindow().setNavigationBarColor(bars);
+    }
+
     // ---- Playback ----------------------------------------------------------------------------
 
     /** Plays one station; next/previous (and the steering wheel) then move through this list. */
@@ -172,6 +245,14 @@ public class MainActivity extends Activity {
         controller.setMediaItems(items, index, C.TIME_UNSET);
         controller.prepare();
         controller.play();
+    }
+
+    private void previous() {
+        if (controller != null && controller.getMediaItemCount() > 0) controller.seekToPreviousMediaItem();
+    }
+
+    private void next() {
+        if (controller != null && controller.getMediaItemCount() > 0) controller.seekToNextMediaItem();
     }
 
     private void togglePlayStop() {
@@ -187,65 +268,154 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void toggleCurrentFavorite() {
+        MediaItem item = controller == null ? null : controller.getCurrentMediaItem();
+        if (item == null) return;
+        Station station = findStation(item.mediaId);
+        if (station == null) return;
+        store.toggleFavorite(station);
+        refreshList();
+        updateNowPlaying();
+    }
+
+    /** The full Station for a playing item, from whichever list it came from. */
+    private Station findStation(String id) {
+        for (Station s : store.getFavorites()) if (s.id.equals(id)) return s;
+        for (Station s : browseList) if (s.id.equals(id)) return s;
+        for (Station s : store.getLastPlaylist()) if (s.id.equals(id)) return s;
+        return null;
+    }
+
     private void updateNowPlaying() {
         MediaItem item = controller == null ? null : controller.getCurrentMediaItem();
-        String station = item == null ? null : String.valueOf(item.mediaMetadata.title);
-        stationView.setText(item == null ? getString(R.string.nothing_playing) : station);
-        updateNowLogo(item);
+        String station = item == null ? getString(R.string.nothing_playing) : String.valueOf(item.mediaMetadata.title);
 
-        // While playing, the stream's own metadata (ICY) usually carries "Artist - Song".
+        // The stream's own metadata (ICY) usually carries "Artist - Song" while playing.
         String song = null;
-        if (controller != null) {
+        if (controller != null && item != null) {
             MediaMetadata meta = controller.getMediaMetadata();
             CharSequence title = meta.title;
             if (title != null && !TextUtils.equals(title, station)) {
                 song = meta.artist != null ? meta.artist + " - " + title : title.toString();
             }
         }
-        songView.setText(song == null ? "" : song);
-        songView.setVisibility(song == null ? View.GONE : View.VISIBLE);
 
-        String status;
         boolean playing = controller != null && controller.getPlayWhenReady();
         PlaybackException error = controller == null ? null : controller.getPlayerError();
-        if (controller == null) {
-            status = getString(R.string.status_connecting_service);
+        int state = controller == null ? Player.STATE_IDLE : controller.getPlaybackState();
+        String stateLabel;
+        boolean live = false;
+        if (!playing || item == null) {
+            stateLabel = getString(R.string.state_stopped);
         } else if (error != null) {
-            status = playing
-                    ? getString(R.string.status_retrying, error.getErrorCodeName())
-                    : getString(R.string.status_error, error.getErrorCodeName());
-        } else if (!playing || controller.getPlaybackState() == Player.STATE_IDLE) {
-            status = getString(R.string.status_stopped);
-        } else if (controller.getPlaybackState() == Player.STATE_BUFFERING) {
-            status = getString(R.string.status_buffering);
+            stateLabel = getString(R.string.state_reconnecting);
+        } else if (state == Player.STATE_READY) {
+            stateLabel = getString(R.string.state_live);
+            live = true;
         } else {
-            status = getString(R.string.status_live);
-            Bundle extras = item == null ? null : item.mediaMetadata.extras;
-            String details = extras == null ? null : extras.getString("details");
-            if (!TextUtils.isEmpty(details)) status += " · " + details;
+            stateLabel = getString(R.string.state_connecting);
         }
-        if (lastButton != null) status += "   ·   " + getString(R.string.last_button, lastButton);
-        statusView.setText(status);
+        Bundle extras = item == null ? null : item.mediaMetadata.extras;
+        String details = extras == null ? "" : extras.getString("details", "");
+        if (error != null) {
+            details = getString(playing ? R.string.status_retrying : R.string.status_error, error.getErrorCodeName());
+        }
 
+        // Day
+        nowStation.setText(station);
+        nowState.setText(stateLabel);
+        nowState.setVisibility(item == null ? View.INVISIBLE : View.VISIBLE);
+        nowState.setBackgroundResource(live ? R.drawable.bg_pill_live : R.drawable.bg_pill_muted);
+        nowState.setTextColor(getColor(live ? R.color.accent : R.color.text_secondary));
+        nowDetails.setText(details);
+        nowSong.setText(song);
+        nowSongBlock.setVisibility(song == null ? View.GONE : View.VISIBLE);
         playStop.setImageResource(playing ? R.drawable.ic_stop : R.drawable.ic_play);
         playStop.setContentDescription(getString(playing ? R.string.stop : R.string.play));
+        boolean favorite = item != null && store.getFavoriteIds().contains(item.mediaId);
+        nowStar.setImageResource(favorite ? R.drawable.ic_star : R.drawable.ic_star_border);
+        nowStar.setContentDescription(getString(favorite ? R.string.unfavorite : R.string.favorite));
+        nowStar.setVisibility(item == null ? View.INVISIBLE : View.VISIBLE);
+
+        // Night
+        nightStation.setText(station);
+        nightSong.setText(song);
+        nightSong.setVisibility(song == null ? View.GONE : View.VISIBLE);
+        String nightLine = live ? (details.isEmpty() ? stateLabel : stateLabel + " · " + details)
+                : (item == null ? "" : stateLabel);
+        nightStatus.setText(nightLine);
+        nightPlayStop.setImageResource(playing ? R.drawable.ic_stop : R.drawable.ic_play);
+        nightPlayStop.setContentDescription(getString(playing ? R.string.stop : R.string.play));
+        updateNeighbours();
+
+        updateLogos(item);
         adapter.setPlayingId(item == null ? null : item.mediaId);
     }
 
-    private void updateNowLogo(MediaItem item) {
-        String id = item == null ? null : item.mediaId;
-        if (TextUtils.equals(id, nowLogoId)) return;
-        nowLogoId = id;
-        if (item == null) {
-            StationArt.clear(nowLogo);
-            nowLogo.setImageResource(R.drawable.ic_launcher_foreground);
+    /** Night mode's edge zones show which station they go to, plus a position indicator. */
+    private void updateNeighbours() {
+        int count = controller == null ? 0 : controller.getMediaItemCount();
+        int index = controller == null ? -1 : controller.getCurrentMediaItemIndex();
+        if (count > 1 && index >= 0) {
+            nightPrev.setText(titleAt(controller.getPreviousMediaItemIndex()));
+            nightNext.setText(titleAt(controller.getNextMediaItemIndex()));
+        } else {
+            nightPrev.setText("");
+            nightNext.setText("");
+        }
+        if (count == dotsCount && index == dotsIndex) return;
+        dotsCount = count;
+        dotsIndex = index;
+        nightDots.removeAllViews();
+        if (count < 2) return;
+        nightDots.setContentDescription(getString(R.string.station_position, index + 1, count));
+        if (count > MAX_DOTS) {
+            TextView text = new TextView(this);
+            text.setText(getString(R.string.station_position, index + 1, count));
+            text.setTextColor(getColor(R.color.night_text_secondary));
+            text.setTextSize(14);
+            nightDots.addView(text);
             return;
         }
-        android.net.Uri art = item.mediaMetadata.artworkUri;
-        Bundle extras = item.mediaMetadata.extras;
-        String homepage = extras == null ? "" : extras.getString(Station.EXTRA_HOMEPAGE, "");
-        StationArt.load(nowLogo, new Station(item.mediaId, String.valueOf(item.mediaMetadata.title),
-                "", art == null ? "" : art.toString(), "", 0, false, homepage));
+        float density = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < count; i++) {
+            View dot = new View(this);
+            boolean current = i == index;
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    (int) ((current ? 24 : 8) * density), (int) (8 * density));
+            lp.setMarginStart(i == 0 ? 0 : (int) (10 * density));
+            dot.setLayoutParams(lp);
+            dot.setBackgroundResource(current ? R.drawable.bg_dot_night_active : R.drawable.bg_dot_night);
+            nightDots.addView(dot);
+        }
+    }
+
+    private String titleAt(int index) {
+        if (index < 0 || controller == null || index >= controller.getMediaItemCount()) return "";
+        return String.valueOf(controller.getMediaItemAt(index).mediaMetadata.title);
+    }
+
+    private void updateLogos(MediaItem item) {
+        String id = item == null ? null : item.mediaId;
+        if (TextUtils.equals(id, logoId)) return;
+        logoId = id;
+        if (item == null) {
+            for (ImageView v : new ImageView[] {nowLogo, nightLogo}) {
+                StationArt.clear(v);
+                v.setImageResource(R.drawable.ic_launcher_foreground);
+            }
+            return;
+        }
+        Station station = findStation(item.mediaId);
+        if (station == null) {
+            Uri art = item.mediaMetadata.artworkUri;
+            Bundle extras = item.mediaMetadata.extras;
+            station = new Station(item.mediaId, String.valueOf(item.mediaMetadata.title), "",
+                    art == null ? "" : art.toString(), "", 0, false,
+                    extras == null ? "" : extras.getString(Station.EXTRA_HOMEPAGE, ""));
+        }
+        StationArt.load(nowLogo, station);
+        StationArt.load(nightLogo, station);
     }
 
     // ---- Lists -------------------------------------------------------------------------------
@@ -345,6 +515,7 @@ public class MainActivity extends Activity {
             name.setText(station.name);
             boolean isPlaying = station.id.equals(playingId);
             name.setTextColor(isPlaying ? getColor(R.color.accent) : Color.WHITE);
+            view.setBackgroundResource(isPlaying ? R.drawable.bg_row_selected : 0);
             details.setText(station.details());
             details.setVisibility(station.details().isEmpty() ? View.GONE : View.VISIBLE);
 
@@ -354,6 +525,7 @@ public class MainActivity extends Activity {
             star.setOnClickListener(v -> {
                 store.toggleFavorite(station);
                 refreshList();
+                updateNowPlaying();
             });
             return view;
         }
