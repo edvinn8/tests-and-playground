@@ -242,8 +242,10 @@ public class MainActivity extends Activity {
             return;
         }
         android.net.Uri art = item.mediaMetadata.artworkUri;
+        Bundle extras = item.mediaMetadata.extras;
+        String homepage = extras == null ? "" : extras.getString(Station.EXTRA_HOMEPAGE, "");
         StationArt.load(nowLogo, new Station(item.mediaId, String.valueOf(item.mediaMetadata.title),
-                "", art == null ? "" : art.toString(), "", 0, false));
+                "", art == null ? "" : art.toString(), "", 0, false, homepage));
     }
 
     // ---- Lists -------------------------------------------------------------------------------
@@ -293,6 +295,7 @@ public class MainActivity extends Activity {
                 refresh.setEnabled(true);
                 if (finalResult != null) {
                     browseList = finalResult;
+                    store.updateFavoritesFrom(finalResult);
                 } else if (browseList.isEmpty()) {
                     emptyView.setText(getString(R.string.load_failed, finalError));
                 }

@@ -9,8 +9,14 @@ A small native Android internet radio meant for an Android car head unit (multim
 - **Steering-wheel buttons:** playback runs in a `MediaSessionService` (AndroidX Media3), which is
   what Android sends media buttons (play/pause, next, previous) to. The bottom bar shows
   "last button: KEYCODE_…" so you can see which buttons the car actually sends.
-- **Station logos:** the directory's logo when it has a working one, otherwise a colored tile
-  with the station's initials (the same color every time). Loaded and cached with Glide.
+- **Station logos**, in this order:
+  1. the logo listed in the radio-browser.info directory;
+  2. if that is missing or broken, the logo the station's own website declares (home-screen icon,
+     large icon, or social-preview image), found by reading its home page once and caching the result;
+  3. otherwise a colored tile with the station's initials (the same color every time).
+
+  General image search (Google/Bing) was considered and skipped: no free keyless API, wrong
+  matches for similar station names, and an API key would have to ship inside the APK.
 - **Button debugger:** the bug button in the top bar. It logs every way a press can
   reach the app, with timestamps, so we know what the car sends before mapping buttons to features:
   - `KEY`: raw key events delivered to the app's screens (key code, scan code, hold time, input device)
@@ -63,6 +69,7 @@ Or open the `car-radio` folder in Android Studio.
 | `MainActivity.java` | The screen: two lists and the now-playing bar, talks to the service through a `MediaController` |
 | `ButtonLog.java` / `DebugActivity.java` | Button debugger: shared event log and the hidden screen |
 | `StationArt.java` | Station logos (Glide) and the initials-tile fallback |
+| `LogoFinder.java` | Finds a logo on the station's website when the directory has none |
 | `StationStore.java` | Favorites, last playlist, radio-browser.info fetch + cache |
 | `Station.java` | Station model and conversion to Media3 `MediaItem` |
 

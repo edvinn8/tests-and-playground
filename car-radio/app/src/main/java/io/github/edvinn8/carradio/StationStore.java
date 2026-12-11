@@ -79,6 +79,25 @@ public final class StationStore {
         return true;
     }
 
+    /**
+     * Refreshes saved favorites with the directory's latest data for the same stations
+     * (stream URL, logo, website), so they don't go stale.
+     */
+    public void updateFavoritesFrom(List<Station> fresh) {
+        List<Station> favorites = getFavorites();
+        boolean changed = false;
+        for (int i = 0; i < favorites.size(); i++) {
+            for (Station s : fresh) {
+                if (s.id.equals(favorites.get(i).id)) {
+                    favorites.set(i, s);
+                    changed = true;
+                    break;
+                }
+            }
+        }
+        if (changed) prefs.edit().putString(KEY_FAVORITES, toJson(favorites)).apply();
+    }
+
     // ---- Last playlist (playback resumption) ---------------------------------------------
 
     public void saveLastPlaylist(List<Station> playlist, int index) {

@@ -17,6 +17,7 @@ import java.util.Locale;
 public final class Station {
     private static final String EXTRA_HLS = "hls";
     private static final String EXTRA_DETAILS = "details";
+    public static final String EXTRA_HOMEPAGE = "homepage";
 
     public final String id;
     public final String name;
@@ -25,8 +26,11 @@ public final class Station {
     public final String codec;
     public final int bitrate;
     public final boolean hls;
+    /** The station's website; used to find a logo when the directory has none. */
+    public final String homepage;
 
-    public Station(String id, String name, String url, String favicon, String codec, int bitrate, boolean hls) {
+    public Station(String id, String name, String url, String favicon, String codec, int bitrate,
+                   boolean hls, String homepage) {
         this.id = id;
         this.name = name;
         this.url = url;
@@ -34,6 +38,7 @@ public final class Station {
         this.codec = codec == null ? "" : codec;
         this.bitrate = bitrate;
         this.hls = hls;
+        this.homepage = homepage == null ? "" : homepage;
     }
 
     /** "MP3 · 128 kbps", or whatever part of that is known. */
@@ -51,6 +56,7 @@ public final class Station {
         Bundle extras = new Bundle();
         extras.putBoolean(EXTRA_HLS, hls);
         extras.putString(EXTRA_DETAILS, details());
+        extras.putString(EXTRA_HOMEPAGE, homepage);
         MediaMetadata.Builder metadata = new MediaMetadata.Builder()
                 .setTitle(name)
                 .setStation(name)
@@ -99,7 +105,8 @@ public final class Station {
                 .put("favicon", favicon)
                 .put("codec", codec)
                 .put("bitrate", bitrate)
-                .put("hls", hls);
+                .put("hls", hls)
+                .put("homepage", homepage);
     }
 
     public static Station fromJson(JSONObject o) {
@@ -110,7 +117,8 @@ public final class Station {
                 o.optString("favicon"),
                 o.optString("codec"),
                 o.optInt("bitrate"),
-                o.optBoolean("hls"));
+                o.optBoolean("hls"),
+                o.optString("homepage"));
     }
 
     /** Parses one entry of the radio-browser.info API; null if it has no usable stream. */
@@ -126,6 +134,7 @@ public final class Station {
                 o.optString("favicon"),
                 o.optString("codec"),
                 o.optInt("bitrate"),
-                o.optInt("hls") == 1);
+                o.optInt("hls") == 1,
+                o.optString("homepage"));
     }
 }
