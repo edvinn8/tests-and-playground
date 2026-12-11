@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Car Radio</string>
+    <string name="tab_favorites">★ My stations</string>
+    <string name="tab_browse">Serbia</string>
+    <string name="refresh">Refresh</string>
+    <string name="previous">Previous station</string>
+    <string name="next">Next station</string>
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
+    <string name="favorite">Add to my stations</string>
+    <string name="unfavorite">Remove from my stations</string>
+    <string name="nothing_playing">Pick a station</string>
+    <string name="empty_favorites">No stations yet.\nOpen “Serbia” and tap ☆ next to the ones you like.\nThe steering-wheel buttons then switch between them.</string>
+    <string name="empty_browse">No stations found.</string>
+    <string name="load_failed">Could not load stations: %1$s\nCheck the internet connection and tap Refresh.</string>
+    <string name="status_connecting_service">Starting…</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_buffering">Connecting…</string>
+    <string name="status_live">● Live</string>
+    <string name="status_retrying">Connection lost (%1$s), retrying…</string>
+    <string name="status_error">Error: %1$s</string>
+    <string name="last_button">last button: %1$s</string>
+</resources>

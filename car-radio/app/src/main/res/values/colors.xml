@@ -1,0 +1,7 @@
+<resources>
+    <color name="background">#FF0F1216</color>
+    <color name="surface">#FF1A1F26</color>
+    <color name="accent">#FFFFB020</color>
+    <color name="tab_selected">#FF2E3642</color>
+    <color name="text_secondary">#FFA0A8B4</color>
+</resources>
