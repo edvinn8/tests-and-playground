@@ -8,7 +8,8 @@ A small native Android internet radio meant for an Android car head unit (multim
 - **Search:** the magnifier searches your lists first, then the whole directory online.
 - **Hide:** long-press a station to hide it (or add it to My stations); Settings → Hidden stations
   brings it back.
-- **My stations:** tap ☆ on the now-playing screen, or long-press a station, to add it. Tapping a station in a list makes that list
+- **My stations:** tap ☆ on the now-playing screen, or long-press a station, to add it.
+  Long-press and drag in My stations to reorder. Tapping a station in a list makes that list
   the playlist, so next/previous (on screen or on the steering wheel) moves through it and wraps around.
 - **Steering-wheel buttons:** playback runs in a `MediaSessionService` (AndroidX Media3), which is
   what Android sends media buttons (play/pause, next, previous) to. The bottom bar shows

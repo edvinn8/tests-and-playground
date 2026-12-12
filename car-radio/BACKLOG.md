@@ -61,3 +61,4 @@ shipped in.
   Settings → Hidden stations to unhide.
 - 0.12 – Start with the car (Settings → Car): opens on start-up or ignition-on and plays the last
   station; the button debugger logs power, ignition, screen and network events across restarts.
+- 0.13 – Reorder My stations: long-press, drag, drop (the steering-wheel order follows).

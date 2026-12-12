@@ -26,6 +26,8 @@ import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.widget.AdapterView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
@@ -200,9 +202,13 @@ public class MainActivity extends Activity implements Updater.Listener {
         listView.setAdapter(adapter);
         listView.setOnItemClickListener((parent, view, position, id) -> play(adapter.stations, position));
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
-            showStationMenu(adapter.getItem(position));
+            // In My stations a long press picks the station up to reorder it; letting go without
+            // moving opens the menu, as in the other lists.
+            if (!searching && TAB_FAVORITES.equals(tab)) startDrag(position);
+            else showStationMenu(adapter.getItem(position));
             return true;
         });
+        listView.setOnTouchListener((v, event) -> onListTouch(event));
 
         tabFavorites.setOnClickListener(v -> showTab(TAB_FAVORITES));
         setUpSearch();
@@ -722,6 +728,7 @@ public class MainActivity extends Activity implements Updater.Listener {
     }
 
     private void refreshList() {
+        if (dragId != null) return; // Mid-drag: the list is being reordered by hand.
         List<Station> stations = currentList();
         adapter.setStations(stations, store.getFavoriteIds());
         boolean loading = searching ? searchingOnline : loadingCountries.contains(tab);
@@ -774,6 +781,107 @@ public class MainActivity extends Activity implements Updater.Listener {
                 refreshList();
             });
         });
+    }
+
+    // ---- Reordering My stations (long press and drag) ---------------------------------------
+
+    private String dragId;
+    private int dragFrom, dragTo;
+    private boolean dragMoved;
+    private float touchY;
+    private List<String> idsBeforeDrag;
+    private final Runnable dragScroll = new Runnable() {
+        @Override
+        public void run() {
+            if (dragId == null) return;
+            int edge = (int) (72 * getResources().getDisplayMetrics().density);
+            int step = 0;
+            if (touchY < edge) step = -Math.max(4, (int) ((edge - touchY) / 3));
+            else if (touchY > listView.getHeight() - edge) step = Math.max(4, (int) ((touchY - listView.getHeight() + edge) / 3));
+            if (step != 0) {
+                listView.scrollListBy(step);
+                dragOver(touchY);
+            }
+            mainHandler.postDelayed(this, 16);
+        }
+    };
+
+    private void startDrag(int position) {
+        dragId = adapter.getItem(position).id;
+        dragFrom = position;
+        dragTo = position;
+        dragMoved = false;
+        idsBeforeDrag = new ArrayList<>();
+        for (Station s : adapter.stations) idsBeforeDrag.add(s.id);
+        adapter.stations = new ArrayList<>(adapter.stations);
+        adapter.notifyDataSetChanged();
+        mainHandler.post(dragScroll);
+    }
+
+    /** While dragging, the list follows the finger instead of scrolling. */
+    private boolean onListTouch(MotionEvent event) {
+        touchY = event.getY();
+        if (dragId == null) return false;
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_MOVE:
+                dragOver(event.getY());
+                return true;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                // Let the list end its own press state; it saw the long press, not this ending.
+                MotionEvent cancel = MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                listView.onTouchEvent(cancel);
+                cancel.recycle();
+                endDrag(event.getActionMasked() == MotionEvent.ACTION_UP);
+                return true;
+            default:
+                return true;
+        }
+    }
+
+    /** Moves the dragged station to the row under the finger. */
+    private void dragOver(float y) {
+        int target = listView.pointToPosition(listView.getWidth() / 2, (int) y);
+        if (target == AdapterView.INVALID_POSITION) {
+            if (y < 0) target = listView.getFirstVisiblePosition();
+            else if (y > listView.getHeight()) target = listView.getLastVisiblePosition();
+            else return;
+        }
+        int current = adapter.positionOf(dragId);
+        if (target == current || current < 0 || target < 0 || target >= adapter.stations.size()) return;
+        adapter.stations.add(target, adapter.stations.remove(current));
+        dragTo = target;
+        dragMoved = true;
+        adapter.notifyDataSetChanged();
+    }
+
+    private void endDrag(boolean released) {
+        mainHandler.removeCallbacks(dragScroll);
+        Station dragged = findStation(dragId);
+        dragId = null;
+        if (dragTo == dragFrom) {
+            adapter.notifyDataSetChanged();
+            // A long press without moving: the station menu, as in the other lists.
+            if (released && !dragMoved && dragged != null) showStationMenu(dragged);
+            return;
+        }
+        List<String> ids = new ArrayList<>();
+        for (Station s : adapter.stations) ids.add(s.id);
+        store.setFavoriteOrder(ids);
+        // Playing from My stations: the steering-wheel order follows at once.
+        if (controller != null && idsBeforeDrag.equals(playlistIds())) {
+            controller.moveMediaItem(dragFrom, dragTo);
+            store.saveLastPlaylist(new ArrayList<>(adapter.stations), controller.getCurrentMediaItemIndex());
+        }
+        refreshList();
+        updateNeighbours();
+    }
+
+    private List<String> playlistIds() {
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < controller.getMediaItemCount(); i++) ids.add(controller.getMediaItemAt(i).mediaId);
+        return ids;
     }
 
     // ---- Station menu (long press) ----------------------------------------------------------
@@ -959,8 +1067,10 @@ public class MainActivity extends Activity implements Updater.Listener {
             name.setText(station.name);
             boolean isPlaying = station.id.equals(playingId);
             name.setTextColor(isPlaying ? colors.accent : Color.WHITE);
-            view.setBackgroundResource(isPlaying ? R.drawable.bg_row_selected : 0);
-            if (isPlaying) colors.applyTo(view);
+            boolean dragging = station.id.equals(dragId);
+            view.setBackgroundResource(dragging ? R.drawable.bg_row_dragging
+                    : isPlaying ? R.drawable.bg_row_selected : 0);
+            if (dragging || isPlaying) colors.applyTo(view);
             String info = station.details();
             if (searching && !station.country.isEmpty()) {
                 // Search mixes countries: say where each station is from.

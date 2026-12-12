@@ -84,6 +84,20 @@ public final class StationStore {
     }
 
     /**
+     * Puts favorites in the given order (station ids). Favorites missing from the list, such as
+     * hidden ones, keep their order after the others.
+     */
+    public void setFavoriteOrder(List<String> ids) {
+        List<Station> favorites = getFavorites();
+        List<Station> ordered = new ArrayList<>(favorites.size());
+        for (String id : ids) {
+            for (Station s : favorites) if (s.id.equals(id)) { ordered.add(s); break; }
+        }
+        for (Station s : favorites) if (!ids.contains(s.id)) ordered.add(s);
+        prefs.edit().putString(KEY_FAVORITES, toJson(ordered)).apply();
+    }
+
+    /**
      * Refreshes saved favorites with the directory's latest data for the same stations
      * (stream URL, logo, website), so they don't go stale.
      */
