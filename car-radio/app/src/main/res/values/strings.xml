@@ -48,7 +48,7 @@ The steering-wheel buttons then switch between them.</string>
     <string name="settings_car_hint">The button debugger also logs start-up, shutdown, ignition, screen and network events, and keeps them across restarts, to show what the head unit does when the car is turned off and on.</string>
     <string name="settings_now_playing_section">Now playing</string>
     <string name="settings_show_country">Show the country with its flag under the station name</string>
-    <string name="settings_cover_hint">Tip: tap a station\'s cover to switch it between its logo, its initials and a radio picture.</string>
+    <string name="settings_cover_hint">Tip: tap a station\'s cover to switch it between its logo, its initials and the default radio cover.</string>
     <string name="settings_colors_section">Colours</string>
     <string name="settings_color_background">Background</string>
     <string name="settings_color_accent">Accent</string>

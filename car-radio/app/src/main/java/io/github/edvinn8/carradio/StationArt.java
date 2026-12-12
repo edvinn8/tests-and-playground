@@ -3,7 +3,6 @@ package io.github.edvinn8.carradio;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -29,7 +28,7 @@ import java.util.Locale;
 /**
  * Station logos: the directory's favicon when it loads, otherwise a colored initials tile.
  * Each station's cover can be switched (tap the cover) between the logo found online, the
- * initials tile and a generic radio picture.
+ * initials tile and the default radio cover.
  */
 public final class StationArt {
     /** The cover a station shows. */
@@ -173,37 +172,9 @@ public final class StationArt {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** A radio picture on the panel colour, in the accent colour; a placeholder for now. */
+    /** The default radio cover. */
     private static Drawable generic(Context context) {
-        AppColors colors = AppColors.get(context);
-        Drawable icon = context.getDrawable(R.drawable.ic_radio).mutate();
-        icon.setTintList(ColorStateList.valueOf(colors.accent));
-        return new IconTile(colors.tabSelected, icon);
-    }
-
-    private static final class IconTile extends Drawable {
-        private final Paint background = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Drawable icon;
-
-        IconTile(int color, Drawable icon) {
-            background.setColor(color);
-            this.icon = icon;
-        }
-
-        @Override
-        public void draw(@NonNull Canvas canvas) {
-            Rect b = getBounds();
-            canvas.drawRect(b, background);
-            int size = (int) (Math.min(b.width(), b.height()) * 0.5f);
-            int left = b.centerX() - size / 2;
-            int top = b.centerY() - size / 2;
-            icon.setBounds(left, top, left + size, top + size);
-            icon.draw(canvas);
-        }
-
-        @Override public void setAlpha(int alpha) { background.setAlpha(alpha); icon.setAlpha(alpha); }
-        @Override public void setColorFilter(ColorFilter cf) { background.setColorFilter(cf); }
-        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
+        return context.getDrawable(R.drawable.cover_default);
     }
 
     private static boolean isAlive(ImageView view) {
