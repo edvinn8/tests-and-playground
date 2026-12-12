@@ -47,6 +47,7 @@ public class SettingsActivity extends Activity implements Updater.Listener {
     private TextView updateNotes;
     private ProgressBar updateProgress;
     private Button updateButton;
+    private View recheckButton;
     private AppColors colors;
     private CheckBox carStart, carAutoplay;
     private View carPermission;
@@ -111,6 +112,8 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         updateProgress = findViewById(R.id.settings_update_progress);
         updateButton = findViewById(R.id.settings_update_button);
         updateButton.setOnClickListener(v -> onUpdateButton());
+        recheckButton = findViewById(R.id.settings_update_recheck);
+        recheckButton.setOnClickListener(v -> updater.checkAsync());
         CheckBox auto = findViewById(R.id.settings_update_auto);
         auto.setChecked(updater.isAutoCheck());
         auto.setOnCheckedChangeListener((button, checked) -> {
@@ -271,6 +274,9 @@ public class SettingsActivity extends Activity implements Updater.Listener {
             info.append(getString(R.string.update_up_to_date,
                     DateUtils.getRelativeTimeSpanString(updater.getLastCheck())));
         }
+        if (state == Updater.State.CHECKING && available != null) {
+            info.append('\n').append(getString(R.string.update_checking));
+        }
         if (updater.getMessage() != null) info.append('\n').append(updater.getMessage());
         updateInfo.setText(info);
 
@@ -282,9 +288,19 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         updateProgress.setProgress(updater.getProgress());
 
         updateButton.setEnabled(state == Updater.State.IDLE);
+        recheckButton.setVisibility(available != null && state != Updater.State.DOWNLOADING
+                && state != Updater.State.INSTALLING ? View.VISIBLE : View.GONE);
+        recheckButton.setEnabled(state == Updater.State.IDLE);
+        recheckButton.setAlpha(state == Updater.State.IDLE ? 1f : 0.4f);
         switch (state) {
             case CHECKING:
-                updateButton.setText(R.string.update_checking);
+                if (available == null) {
+                    updateButton.setText(R.string.update_checking);
+                    break;
+                }
+                // Checking again with an update known: the install button keeps its label.
+                updateButton.setText(getString(updater.isDownloaded(available) ? R.string.update_install
+                        : R.string.update_download_install, available.version));
                 break;
             case DOWNLOADING:
                 updateButton.setText(getString(R.string.update_downloading, updater.getProgress()));

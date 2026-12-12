@@ -381,20 +381,40 @@
                 android:progressTint="@color/accent"
                 android:visibility="gone" />
 
-            <Button
-                android:id="@+id/settings_update_button"
-                android:layout_width="wrap_content"
-                android:layout_height="52dp"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_pill_muted"
-                android:drawableStart="@drawable/ic_update"
-                android:drawablePadding="10dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="20dp"
-                android:text="@string/update_check"
-                android:textAllCaps="false"
-                android:textColor="@android:color/white"
-                android:textSize="17sp" />
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/settings_update_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_pill_muted"
+                    android:drawableStart="@drawable/ic_update"
+                    android:drawablePadding="10dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="20dp"
+                    android:text="@string/update_check"
+                    android:textAllCaps="false"
+                    android:textColor="@android:color/white"
+                    android:textSize="17sp" />
+
+                <!-- Shown once an update is known: look again for an even newer one. -->
+                <ImageButton
+                    android:id="@+id/settings_update_recheck"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/bg_pill_muted"
+                    android:contentDescription="@string/update_check_again"
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_refresh"
+                    android:tint="@android:color/white"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <CheckBox
                 android:id="@+id/settings_update_auto"

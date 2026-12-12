@@ -90,6 +90,7 @@ The steering-wheel buttons then switch between them.</string>
     <string name="update_up_to_date">Up to date · checked %1$s</string>
     <string name="update_available">Version %1$s is available (%2$s).</string>
     <string name="update_check">Check for updates</string>
+    <string name="update_check_again">Check again</string>
     <string name="update_checking">Checking…</string>
     <string name="update_download_install">Download &amp; install %1$s</string>
     <string name="update_install">Install %1$s</string>
