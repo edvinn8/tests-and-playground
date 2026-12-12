@@ -1032,7 +1032,7 @@ public class MainActivity extends Activity implements Updater.Listener {
                     refreshList();
                     updateNowPlaying();
                 });
-        if (Dashboard.MODE_FREQUENCY.equals(Dashboard.mode(this))) {
+        if (Dashboard.isEnabled(this)) {
             String mhz = Dashboard.formatMhz(Dashboard.frequency(this, station.id, station.name));
             menu.row(R.drawable.ic_radio, getString(R.string.menu_dashboard_frequency, mhz), false,
                     () -> editDashboardFrequency(station));

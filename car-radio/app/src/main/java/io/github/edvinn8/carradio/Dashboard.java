@@ -20,7 +20,7 @@ import java.util.regex.Pattern;
  * Shows the playing station on the car's instrument cluster (the MFD's AUDIO screen).
  *
  * <p>MTC head units with a CAN decoder forward {@code com.microntek.canbusdisplay} broadcasts to
- * the cluster: "radio" shows an FM frequency, "music" a track number. Plain broadcasts, no
+ * the cluster: "radio" shows an FM frequency (e.g. "FM 98.50 MHz"). Plain broadcasts, no
  * permission. Internet stations have no frequency, so each gets one: set by the user, read from
  * the name ("Radio X 98.5"), or a stable made-up one.
  *
@@ -33,12 +33,11 @@ final class Dashboard {
     /** MTC: sent when a source app takes over; extra "class" = its package, or "poweroff". */
     private static final String ACTION_SOURCE = "com.microntek.bootcheck";
 
-    static final String MODE_OFF = "off";
-    static final String MODE_FREQUENCY = "frequency";
-    static final String MODE_TRACK = "track";
-
     private static final String PREFS = "dashboard";
+    /** "off" when turned off in Settings; anything else (or nothing) means on. */
     private static final String KEY_MODE = "mode";
+    private static final String MODE_OFF = "off";
+    private static final String MODE_ON = "frequency";
     private static final String KEY_FREQ_PREFIX = "freq_";
 
     /** FM band in the decoder's units (10 kHz): 87.50 to 108.00 MHz. */
@@ -51,8 +50,8 @@ final class Dashboard {
     private final Context context;
     private final Player player;
     private final SharedPreferences prefs;
-    /** The mode we last switched the cluster to, or null if we are not showing anything. */
-    private String shownMode;
+    /** True while we have switched the cluster to radio mode. */
+    private boolean shown;
 
     private final Player.Listener playerListener = new Player.Listener() {
         @Override
@@ -62,7 +61,7 @@ final class Dashboard {
 
         @Override
         public void onMediaItemTransition(MediaItem mediaItem, int reason) {
-            if (shownMode != null) sendStation();
+            if (shown) sendStation();
             else update();
         }
     };
@@ -83,7 +82,7 @@ final class Dashboard {
         if (KEY_MODE.equals(key)) {
             hide();
             update();
-        } else if (key != null && key.startsWith(KEY_FREQ_PREFIX) && shownMode != null) {
+        } else if (key != null && key.startsWith(KEY_FREQ_PREFIX) && shown) {
             sendStation();
         }
     };
@@ -111,12 +110,13 @@ final class Dashboard {
 
     // ---- Settings ------------------------------------------------------------------------------
 
-    static String mode(Context c) {
-        return prefs(c).getString(KEY_MODE, MODE_FREQUENCY);
+    /** Whether the frequency is sent to the dashboard. On by default. */
+    static boolean isEnabled(Context c) {
+        return !MODE_OFF.equals(prefs(c).getString(KEY_MODE, MODE_ON));
     }
 
-    static void setMode(Context c, String mode) {
-        prefs(c).edit().putString(KEY_MODE, mode).apply();
+    static void setEnabled(Context c, boolean on) {
+        prefs(c).edit().putString(KEY_MODE, on ? MODE_ON : MODE_OFF).apply();
     }
 
     /** The frequency shown for a station (10 kHz units, e.g. 9850). */
@@ -184,38 +184,29 @@ final class Dashboard {
     /** Shows or clears the cluster to match the player and the setting. */
     private void update() {
         boolean active = player.getPlayWhenReady() && player.getCurrentMediaItem() != null;
-        String mode = mode(context);
-        if (!active || MODE_OFF.equals(mode)) {
+        if (!active || !isEnabled(context)) {
             hide();
-        } else if (shownMode == null) {
-            shownMode = mode;
-            send(MODE_TRACK.equals(mode) ? "music-on" : "radio-on");
+        } else if (!shown) {
+            shown = true;
+            send("radio-on");
             sendStation();
         }
     }
 
     private void hide() {
-        if (shownMode == null) return;
-        send(MODE_TRACK.equals(shownMode) ? "music-off" : "radio-off");
-        shownMode = null;
+        if (!shown) return;
+        send("radio-off");
+        shown = false;
     }
 
     private void sendStation() {
         MediaItem item = player.getCurrentMediaItem();
-        if (item == null || shownMode == null) return;
-        Intent intent = new Intent(ACTION_DISPLAY);
-        if (MODE_TRACK.equals(shownMode)) {
-            intent.putExtra("type", "music")
-                    .putExtra("all", player.getMediaItemCount())
-                    .putExtra("cur", player.getCurrentMediaItemIndex() + 1)
-                    .putExtra("time", (int) Math.max(0, Math.min(Integer.MAX_VALUE, player.getCurrentPosition())));
-        } else {
-            CharSequence title = item.mediaMetadata.title;
-            intent.putExtra("type", "radio")
-                    .putExtra("group", 0) // FM1
-                    .putExtra("fre", frequency(context, item.mediaId, title == null ? "" : title.toString()));
-        }
-        send(intent);
+        if (item == null || !shown) return;
+        CharSequence title = item.mediaMetadata.title;
+        send(new Intent(ACTION_DISPLAY)
+                .putExtra("type", "radio")
+                .putExtra("group", 0) // FM1
+                .putExtra("fre", frequency(context, item.mediaId, title == null ? "" : title.toString())));
     }
 
     private void send(String type) {

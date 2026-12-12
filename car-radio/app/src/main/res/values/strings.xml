@@ -115,10 +115,8 @@ The steering-wheel buttons then switch between them.</string>
     <string name="update_notification_title">CC Radio %1$s is available</string>
     <string name="update_notification_text">Tap to download and install.</string>
     <string name="settings_dashboard_section">Dashboard</string>
-    <string name="settings_dashboard_frequency">Show a frequency (FM 98.50 MHz)</string>
-    <string name="settings_dashboard_track">Show the station number (Track 3)</string>
-    <string name="settings_dashboard_off">Off</string>
-    <string name="settings_dashboard_hint">What the instrument cluster shows while CC Radio plays. To set a station\'s frequency, long-press it in the list.</string>
+    <string name="settings_dashboard_frequency">Show the frequency on the dashboard (FM 98.50 MHz)</string>
+    <string name="settings_dashboard_hint">Shown on the instrument cluster while CC Radio plays. To set a station\'s frequency, long-press it in the list.</string>
 
     <!-- Station menu: the frequency shown on the dashboard. -->
     <string name="menu_dashboard_frequency">Dashboard: FM %1$s MHz</string>

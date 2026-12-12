@@ -128,15 +128,9 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         showVolume.setChecked(DisplayPrefs.showVolume(this));
         showVolume.setOnCheckedChangeListener((button, checked) -> DisplayPrefs.setShowVolume(this, checked));
 
-        RadioGroup dashboard = findViewById(R.id.dashboard_mode_group);
-        String dashboardMode = Dashboard.mode(this);
-        dashboard.check(Dashboard.MODE_OFF.equals(dashboardMode) ? R.id.dashboard_mode_off
-                : Dashboard.MODE_TRACK.equals(dashboardMode) ? R.id.dashboard_mode_track
-                : R.id.dashboard_mode_frequency);
-        dashboard.setOnCheckedChangeListener((group, checkedId) -> Dashboard.setMode(this,
-                checkedId == R.id.dashboard_mode_off ? Dashboard.MODE_OFF
-                        : checkedId == R.id.dashboard_mode_track ? Dashboard.MODE_TRACK
-                        : Dashboard.MODE_FREQUENCY));
+        CheckBox dashboard = findViewById(R.id.settings_dashboard);
+        dashboard.setChecked(Dashboard.isEnabled(this));
+        dashboard.setOnCheckedChangeListener((button, checked) -> Dashboard.setEnabled(this, checked));
 
         carStart = findViewById(R.id.settings_car_start);
         carAutoplay = findViewById(R.id.settings_car_autoplay);
