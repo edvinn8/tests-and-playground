@@ -53,7 +53,10 @@ import java.util.concurrent.Executors;
  * previous/next zones. Night mode is switched by the moon/sun button or automatically
  * (see {@link NightMode} and Settings).
  */
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements Updater.Listener {
+    /** Opening the app checks for updates when the last check is older than this. */
+    private static final long CHECK_ON_OPEN_MS = 6 * 60 * 60 * 1000L;
+
     private enum Tab { FAVORITES, BROWSE }
 
     private static final long NIGHT_CHECK_INTERVAL_MS = 30_000;
@@ -206,12 +209,29 @@ public class MainActivity extends Activity {
         nightCheck.run();
         if (!loadingBrowse) browseList = store.getCachedBrowseList();
         refreshList();
+
+        Updater updater = Updater.get(this);
+        updater.addListener(this);
+        if (updater.getState() == Updater.State.IDLE
+                && System.currentTimeMillis() - updater.getLastCheck() > CHECK_ON_OPEN_MS) {
+            updater.checkAsync();
+        }
+        onUpdaterChanged();
+    }
+
+    /** Shows a dot on the settings buttons while a newer version is available. */
+    @Override
+    public void onUpdaterChanged() {
+        int visibility = Updater.get(this).getAvailable() != null ? View.VISIBLE : View.GONE;
+        findViewById(R.id.settings_update_dot).setVisibility(visibility);
+        findViewById(R.id.night_settings_update_dot).setVisibility(visibility);
     }
 
     @Override
     protected void onPause() {
         volumePanel.hide();
         mainHandler.removeCallbacks(nightCheck);
+        Updater.get(this).removeListener(this);
         super.onPause();
     }
 

@@ -6,7 +6,6 @@ shipped in.
 ## Next up
 
 ### Updates follow-ups
-- Show a dot on the settings button when an update is available (head units may hide notifications).
 - If the phone hotspot shares an IP with many users, GitHub's anonymous API limit (60/hour) can
   block checks; fall back to the releases Atom feed if that happens.
 - Silent updates: from Android 12, once the app installed itself, Android may skip the confirm tap.
@@ -41,4 +40,4 @@ shipped in.
   start, reload in Settings.
 - 0.7 – Volume panel (3 s auto-hide); list scrolls to the playing station; bigger control icons.
 - 0.8 – In-app updates from GitHub Releases (CI builds and publishes, Settings → Updates,
-  background check with notification).
+  background check with notification); 0.8.6 adds a dot on the settings button.
