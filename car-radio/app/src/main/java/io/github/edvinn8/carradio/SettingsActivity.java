@@ -2,6 +2,7 @@ package io.github.edvinn8.carradio;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -9,6 +10,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.graphics.drawable.GradientDrawable;
 import android.provider.Settings;
+import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.text.format.Formatter;
 import android.widget.Button;
@@ -23,6 +25,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /** Settings: automatic day/night switching, station list, updates and developer tools. */
@@ -90,6 +93,9 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         });
 
         store = new StationStore(this);
+        findViewById(R.id.settings_countries).setOnClickListener(v -> chooseCountries());
+        findViewById(R.id.settings_hidden).setOnClickListener(
+                v -> startActivity(new Intent(this, HiddenStationsActivity.class)));
         stationsInfo = findViewById(R.id.settings_stations_info);
         reload = findViewById(R.id.settings_reload);
         reload.setOnClickListener(v -> reloadStations());
@@ -123,6 +129,7 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         }
         nightMode.refreshLocation();
         updateSunInfo();
+        updateStationRows();
         updater.addListener(this);
         updater.cancelNotification();
         if (updater.getState() == Updater.State.IDLE
@@ -292,31 +299,76 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         sunInfo.setText(times + "\n" + where);
     }
 
+    private void updateStationRows() {
+        List<Countries.Country> enabled = Countries.enabled(this);
+        List<String> names = new ArrayList<>();
+        for (Countries.Country c : enabled) names.add(c.name);
+        ((TextView) findViewById(R.id.settings_countries_summary)).setText(
+                names.isEmpty() ? getString(R.string.settings_countries_none) : TextUtils.join(", ", names));
+        int hidden = store.getHidden().size();
+        ((TextView) findViewById(R.id.settings_hidden_summary)).setText(hidden == 0
+                ? getString(R.string.settings_hidden_none)
+                : getResources().getQuantityString(R.plurals.settings_hidden_summary, hidden, hidden));
+        updateStationsInfo();
+    }
+
+    /** Turns country lists on or off; the main screen shows a tab for each one that is on. */
+    private void chooseCountries() {
+        Countries.Country[] all = Countries.ALL;
+        String[] names = new String[all.length];
+        boolean[] checked = new boolean[all.length];
+        for (int i = 0; i < all.length; i++) {
+            names[i] = all[i].name;
+            checked[i] = Countries.isEnabled(this, all[i].code);
+        }
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(R.string.settings_countries)
+                .setMultiChoiceItems(names, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    List<String> codes = new ArrayList<>();
+                    for (int i = 0; i < all.length; i++) if (checked[i]) codes.add(all[i].code);
+                    Countries.setEnabled(this, codes);
+                    updateStationRows();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void updateStationsInfo() {
-        long updated = store.getBrowseUpdatedAt();
-        stationsInfo.setText(updated == 0 ? getString(R.string.settings_stations_never)
-                : getString(R.string.settings_stations_info, store.getCachedBrowseList().size(),
-                        DateUtils.getRelativeTimeSpanString(updated)));
+        List<Countries.Country> enabled = Countries.enabled(this);
+        StringBuilder info = new StringBuilder();
+        for (Countries.Country c : enabled) {
+            if (info.length() > 0) info.append('\n');
+            long updated = store.getUpdatedAt(c.code);
+            info.append(updated == 0 ? getString(R.string.settings_stations_country_never, c.name)
+                    : getString(R.string.settings_stations_info, c.name, store.getCachedList(c.code).size(),
+                            DateUtils.getRelativeTimeSpanString(updated)));
+        }
+        stationsInfo.setText(info);
+        stationsInfo.setVisibility(enabled.isEmpty() ? View.GONE : View.VISIBLE);
+        reload.setVisibility(enabled.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void reloadStations() {
         reload.setEnabled(false);
         stationsInfo.setText(R.string.settings_reloading);
+        List<Countries.Country> enabled = Countries.enabled(this);
         new Thread(() -> {
-            String error = null;
-            try {
-                List<Station> fresh = store.fetchBrowseList();
-                store.updateFavoritesFrom(fresh);
-            } catch (IOException e) {
-                error = e.getMessage();
+            StringBuilder errors = new StringBuilder();
+            for (Countries.Country c : enabled) {
+                try {
+                    store.updateFavoritesFrom(store.fetchCountry(c.code));
+                } catch (IOException e) {
+                    if (errors.length() > 0) errors.append("; ");
+                    errors.append(c.name).append(": ").append(e.getMessage());
+                }
             }
-            String finalError = error;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 reload.setEnabled(true);
                 updateStationsInfo();
-                if (finalError != null) {
-                    stationsInfo.setText(getString(R.string.settings_reload_failed, finalError));
+                if (errors.length() > 0) {
+                    stationsInfo.append("\n" + getString(R.string.settings_reload_failed, errors));
                 }
             });
         }).start();

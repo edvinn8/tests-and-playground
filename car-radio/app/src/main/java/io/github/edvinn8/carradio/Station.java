@@ -28,9 +28,16 @@ public final class Station {
     public final boolean hls;
     /** The station's website; used to find a logo when the directory has none. */
     public final String homepage;
+    /** ISO country code from the directory, e.g. "RS"; empty if unknown. */
+    public final String country;
 
     public Station(String id, String name, String url, String favicon, String codec, int bitrate,
                    boolean hls, String homepage) {
+        this(id, name, url, favicon, codec, bitrate, hls, homepage, "");
+    }
+
+    public Station(String id, String name, String url, String favicon, String codec, int bitrate,
+                   boolean hls, String homepage, String country) {
         this.id = id;
         this.name = name;
         this.url = url;
@@ -39,6 +46,7 @@ public final class Station {
         this.bitrate = bitrate;
         this.hls = hls;
         this.homepage = homepage == null ? "" : homepage;
+        this.country = country == null ? "" : country;
     }
 
     /** "MP3 · 128 kbps", or whatever part of that is known. */
@@ -106,7 +114,8 @@ public final class Station {
                 .put("codec", codec)
                 .put("bitrate", bitrate)
                 .put("hls", hls)
-                .put("homepage", homepage);
+                .put("homepage", homepage)
+                .put("country", country);
     }
 
     public static Station fromJson(JSONObject o) {
@@ -118,7 +127,8 @@ public final class Station {
                 o.optString("codec"),
                 o.optInt("bitrate"),
                 o.optBoolean("hls"),
-                o.optString("homepage"));
+                o.optString("homepage"),
+                o.optString("country"));
     }
 
     /** Parses one entry of the radio-browser.info API; null if it has no usable stream. */
@@ -135,6 +145,7 @@ public final class Station {
                 o.optString("codec"),
                 o.optInt("bitrate"),
                 o.optInt("hls") == 1,
-                o.optString("homepage"));
+                o.optString("homepage"),
+                o.optString("countrycode"));
     }
 }

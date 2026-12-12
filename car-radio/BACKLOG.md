@@ -10,11 +10,6 @@ shipped in.
   block checks; fall back to the releases Atom feed if that happens.
 - Silent updates: from Android 12, once the app installed itself, Android may skip the confirm tap.
 
-### Stations (in progress)
-- More countries: Hungary, UK; Settings → Countries turns each list on or off.
-- Search stations.
-- Hide stations; Settings → Hidden stations lists them, unhide from there.
-
 ### UX polish
 - Volume panel: try on the head unit; if the unit ignores Android's media volume, look for a
   vendor volume API.
@@ -47,3 +42,6 @@ shipped in.
   background check with notification); 0.8.6 adds a dot on the settings button.
 - 0.10 – Colours: dashboard palette (navy + cyan) by default; Settings → Colours picks
   background and accent (presets or custom).
+- 0.11 – Country tabs (Serbia, Hungary, UK by default; Settings → Countries), search (saved
+  lists first, then the whole directory online), long-press menu to favorite or hide a station,
+  Settings → Hidden stations to unhide.

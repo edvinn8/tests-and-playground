@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A country tab on the main screen; MainActivity adds one per country turned on in Settings. -->
+<Button xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/TabButton" />

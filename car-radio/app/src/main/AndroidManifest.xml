@@ -42,6 +42,11 @@
             android:exported="false"
             android:label="@string/settings_title" />
 
+        <activity
+            android:name=".HiddenStationsActivity"
+            android:exported="false"
+            android:label="@string/hidden_title" />
+
         <service
             android:name=".PlaybackService"
             android:exported="true"

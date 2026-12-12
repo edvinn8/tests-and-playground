@@ -13,8 +13,10 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,8 +25,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Keeps the station lists: favorites ("My stations"), the last list fetched from
- * radio-browser.info, and the list the player was last playing (for steering-wheel resume).
+ * Keeps the station lists: favorites ("My stations"), hidden stations, the last list fetched
+ * from radio-browser.info for each country, and the list the player was last playing (for
+ * steering-wheel resume).
  */
 public final class StationStore {
     private static final String TAG = "StationStore";
@@ -34,6 +37,7 @@ public final class StationStore {
     private static final String KEY_LAST_INDEX = "last_index";
     private static final String BROWSE_CACHE = "browse_cache.json";
     private static final String KEY_BROWSE_UPDATED = "browse_updated_at";
+    private static final String KEY_HIDDEN = "hidden";
 
     /** radio-browser.info is a free, community-run directory with several mirrors. */
     private static final String[] API_HOSTS = {
@@ -42,7 +46,6 @@ public final class StationStore {
             "fi1.api.radio-browser.info",
             "nl1.api.radio-browser.info",
     };
-    public static final String COUNTRY_CODE = "RS";
     private static final String USER_AGENT = "CarRadio/0.1 (Android POC)";
 
     private final Context context;
@@ -120,11 +123,51 @@ public final class StationStore {
         return prefs.getInt(KEY_LAST_INDEX, 0);
     }
 
-    // ---- Browse (radio-browser.info) -------------------------------------------------------
+    // ---- Hidden stations --------------------------------------------------------------------
 
-    /** The last list fetched from the internet, so the app still has stations when offline. */
-    public List<Station> getCachedBrowseList() {
-        File file = new File(context.getFilesDir(), BROWSE_CACHE);
+    /** Stations the user hid: left out of every list until unhidden in Settings. */
+    public List<Station> getHidden() {
+        return parseList(prefs.getString(KEY_HIDDEN, "[]"));
+    }
+
+    public Set<String> getHiddenIds() {
+        Set<String> ids = new HashSet<>();
+        for (Station s : getHidden()) ids.add(s.id);
+        return ids;
+    }
+
+    public void hide(Station station) {
+        List<Station> hidden = getHidden();
+        for (Station s : hidden) if (s.id.equals(station.id)) return;
+        hidden.add(0, station);
+        prefs.edit().putString(KEY_HIDDEN, toJson(hidden)).apply();
+    }
+
+    public void unhide(String id) {
+        List<Station> hidden = getHidden();
+        for (int i = 0; i < hidden.size(); i++) {
+            if (hidden.get(i).id.equals(id)) {
+                hidden.remove(i);
+                prefs.edit().putString(KEY_HIDDEN, toJson(hidden)).apply();
+                return;
+            }
+        }
+    }
+
+    /** The list without hidden stations. */
+    public List<Station> withoutHidden(List<Station> stations) {
+        Set<String> hidden = getHiddenIds();
+        if (hidden.isEmpty()) return stations;
+        List<Station> visible = new ArrayList<>(stations.size());
+        for (Station s : stations) if (!hidden.contains(s.id)) visible.add(s);
+        return visible;
+    }
+
+    // ---- Country lists (radio-browser.info) ------------------------------------------------
+
+    /** The last list fetched for the country, so the app still has stations when offline. */
+    public List<Station> getCachedList(String country) {
+        File file = cacheFile(country);
         if (!file.exists()) return new ArrayList<>();
         try (InputStream in = new FileInputStream(file)) {
             return parseList(readAll(in));
@@ -133,25 +176,48 @@ public final class StationStore {
         }
     }
 
-    /** When the station list was last downloaded (millis), or 0 if never. */
-    public long getBrowseUpdatedAt() {
-        return prefs.getLong(KEY_BROWSE_UPDATED, 0);
+    /** When the country's list was last downloaded (millis), or 0 if never. */
+    public long getUpdatedAt(String country) {
+        return prefs.getLong(KEY_BROWSE_UPDATED + "_" + country, 0);
     }
 
-    /** Fetches the most-listened stations of the country. Blocking: call off the main thread. */
-    public List<Station> fetchBrowseList() throws IOException {
+    private File cacheFile(String country) {
+        File file = new File(context.getFilesDir(), "browse_" + country + ".json");
+        // Before 0.11 there was one list, Serbia's.
+        File old = new File(context.getFilesDir(), BROWSE_CACHE);
+        if ("RS".equals(country) && !file.exists() && old.exists() && old.renameTo(file)) {
+            prefs.edit().putLong(KEY_BROWSE_UPDATED + "_RS", prefs.getLong(KEY_BROWSE_UPDATED, 0)).apply();
+        }
+        return file;
+    }
+
+    /** Fetches the most-listened stations of a country. Blocking: call off the main thread. */
+    public List<Station> fetchCountry(String country) throws IOException {
+        List<Station> stations = query("countrycode=" + country
+                + "&hidebroken=true&order=clickcount&reverse=true&limit=150");
+        try (FileOutputStream out = new FileOutputStream(cacheFile(country))) {
+            out.write(toJson(stations).getBytes(StandardCharsets.UTF_8));
+        }
+        prefs.edit().putLong(KEY_BROWSE_UPDATED + "_" + country, System.currentTimeMillis()).apply();
+        return stations;
+    }
+
+    /** Searches the whole directory by station name. Blocking: call off the main thread. */
+    public List<Station> searchOnline(String name) throws IOException {
+        String encoded;
+        try {
+            encoded = URLEncoder.encode(name, "UTF-8");
+        } catch (UnsupportedEncodingException e) {
+            throw new IOException(e);
+        }
+        return query("name=" + encoded + "&hidebroken=true&order=clickcount&reverse=true&limit=60");
+    }
+
+    private List<Station> query(String params) throws IOException {
         IOException lastError = null;
         for (String host : API_HOSTS) {
-            String url = "https://" + host + "/json/stations/search?countrycode=" + COUNTRY_CODE
-                    + "&hidebroken=true&order=clickcount&reverse=true&limit=150";
             try {
-                String body = httpGet(url);
-                List<Station> stations = parseRadioBrowser(body);
-                try (FileOutputStream out = new FileOutputStream(new File(context.getFilesDir(), BROWSE_CACHE))) {
-                    out.write(toJson(stations).getBytes(StandardCharsets.UTF_8));
-                }
-                prefs.edit().putLong(KEY_BROWSE_UPDATED, System.currentTimeMillis()).apply();
-                return stations;
+                return parseRadioBrowser(httpGet("https://" + host + "/json/stations/search?" + params));
             } catch (IOException | JSONException e) {
                 Log.w(TAG, "Fetching from " + host + " failed", e);
                 lastError = e instanceof IOException ? (IOException) e : new IOException(e);

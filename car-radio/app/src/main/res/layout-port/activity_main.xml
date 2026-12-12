@@ -224,25 +224,84 @@
         android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/tab_row"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/tab_favorites"
-                style="@style/TabButton"
-                android:text="@string/tab_favorites" />
-
-            <Button
-                android:id="@+id/tab_browse"
-                style="@style/TabButton"
-                android:text="@string/tab_browse" />
-
-            <View
+            <HorizontalScrollView
+                android:id="@+id/tab_scroll"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:scrollbars="none">
 
+                <LinearLayout
+                    android:id="@+id/tabs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/tab_favorites"
+                        style="@style/TabButton"
+                        android:text="@string/tab_favorites" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <ImageButton
+                android:id="@+id/open_search"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:contentDescription="@string/search"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_search" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/search_row"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@color/tab_selected"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search" />
+
+            <EditText
+                android:id="@+id/search_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch|flagNoExtractUi"
+                android:importantForAutofill="no"
+                android:inputType="text|textNoSuggestions"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:textColor="@android:color/white"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="19sp" />
+
+            <ImageButton
+                android:id="@+id/search_close"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:contentDescription="@string/search_close"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_close" />
         </LinearLayout>
 
         <FrameLayout

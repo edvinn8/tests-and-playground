@@ -15,7 +15,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.Toast;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -42,8 +50,14 @@ import com.google.common.util.concurrent.ListenableFuture;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.text.Normalizer;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
@@ -63,7 +77,10 @@ public class MainActivity extends Activity implements Updater.Listener {
     private AppColors colors;
     private boolean resumed;
 
-    private enum Tab { FAVORITES, BROWSE }
+    /** The favorites tab; the other tabs are keyed by country code. */
+    private static final String TAB_FAVORITES = "favorites";
+    /** Online search starts this long after the last keystroke. */
+    private static final long SEARCH_DELAY_MS = 600;
 
     private static final long NIGHT_CHECK_INTERVAL_MS = 30_000;
     private static final int MAX_DOTS = 12;
@@ -84,9 +101,22 @@ public class MainActivity extends Activity implements Updater.Listener {
     private ListenableFuture<MediaController> controllerFuture;
     private MediaController controller;
 
-    private Tab tab = Tab.FAVORITES;
-    private List<Station> browseList = new ArrayList<>();
-    private boolean loadingBrowse;
+    private String tab = TAB_FAVORITES;
+    private List<Countries.Country> countries = new ArrayList<>();
+    private final Map<String, List<Station>> countryLists = new HashMap<>();
+    private final Map<String, String> countryErrors = new HashMap<>();
+    private final Set<String> loadingCountries = new HashSet<>();
+    private final Map<String, Button> countryTabs = new HashMap<>();
+
+    // Search: matches in the saved lists show at once, the directory's results follow.
+    private boolean searching;
+    private String searchQuery = "";
+    private List<Station> onlineResults = Collections.emptyList();
+    private boolean searchingOnline;
+    private String searchError;
+    private int searchGeneration;
+    private Object backCallback;
+    private final Runnable onlineSearch = this::searchOnline;
     private boolean night;
     /** Station whose logo is shown; "" until the first update so the placeholder gets drawn. */
     private String logoId = "";
@@ -94,9 +124,11 @@ public class MainActivity extends Activity implements Updater.Listener {
 
     // Day views
     private View dayRoot;
-    /** The station list is fetched once per app start; it rarely changes. Settings can reload it. */
-    private static boolean fetchedThisRun;
-    private Button tabFavorites, tabBrowse;
+    /** Each country's list is fetched once per app start; it rarely changes. Settings can reload. */
+    private static final Set<String> fetchedThisRun = new HashSet<>();
+    private Button tabFavorites;
+    private View tabRow, searchRow;
+    private EditText searchInput;
     private ListView listView;
     private TextView emptyView, nowState, nowStation, nowDetails, nowSong;
     private View nowSongBlock;
@@ -127,7 +159,9 @@ public class MainActivity extends Activity implements Updater.Listener {
 
         dayRoot = findViewById(R.id.day_root);
         tabFavorites = findViewById(R.id.tab_favorites);
-        tabBrowse = findViewById(R.id.tab_browse);
+        tabRow = findViewById(R.id.tab_row);
+        searchRow = findViewById(R.id.search_row);
+        searchInput = findViewById(R.id.search_input);
         listView = findViewById(R.id.list);
         emptyView = findViewById(R.id.empty);
         progress = findViewById(R.id.progress);
@@ -163,9 +197,13 @@ public class MainActivity extends Activity implements Updater.Listener {
         adapter = new StationAdapter();
         listView.setAdapter(adapter);
         listView.setOnItemClickListener((parent, view, position, id) -> play(adapter.stations, position));
+        listView.setOnItemLongClickListener((parent, view, position, id) -> {
+            showStationMenu(adapter.getItem(position));
+            return true;
+        });
 
-        tabFavorites.setOnClickListener(v -> showTab(Tab.FAVORITES));
-        tabBrowse.setOnClickListener(v -> showTab(Tab.BROWSE));
+        tabFavorites.setOnClickListener(v -> showTab(TAB_FAVORITES));
+        setUpSearch();
         findViewById(R.id.prev).setOnClickListener(v -> previous());
         findViewById(R.id.next).setOnClickListener(v -> next());
         findViewById(R.id.night_prev).setOnClickListener(v -> previous());
@@ -179,12 +217,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         findViewById(R.id.open_settings).setOnClickListener(v -> openSettings());
         findViewById(R.id.night_settings).setOnClickListener(v -> openSettings());
 
-        browseList = store.getCachedBrowseList();
-        showTab(store.getFavorites().isEmpty() ? Tab.BROWSE : Tab.FAVORITES);
-        if (!fetchedThisRun) {
-            fetchedThisRun = true;
-            loadBrowseList(); // Quietly in the background; the saved list shows meanwhile.
-        }
+        updateCountries();
+        showTab(store.getFavorites().isEmpty() && !countries.isEmpty() ? countries.get(0).code : TAB_FAVORITES);
         updateNowPlaying();
     }
 
@@ -222,7 +256,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         mainHandler.removeCallbacks(nightCheck);
         nightMode.refreshLocation();
         nightCheck.run();
-        if (!loadingBrowse) browseList = store.getCachedBrowseList();
+        // Countries may have been turned on or off, lists reloaded or stations unhidden in Settings.
+        updateCountries();
         refreshList();
 
         resumed = true;
@@ -351,6 +386,11 @@ public class MainActivity extends Activity implements Updater.Listener {
                 || code == KeyEvent.KEYCODE_VOLUME_MUTE) {
             volumePanel.onHardwareVolumeKey();
         }
+        // Back closes the search. Android 13+ uses the callback registered in openSearch().
+        if (code == KeyEvent.KEYCODE_BACK && searching && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            if (event.getAction() == KeyEvent.ACTION_UP) closeSearch();
+            return true;
+        }
         return super.dispatchKeyEvent(event);
     }
 
@@ -422,7 +462,8 @@ public class MainActivity extends Activity implements Updater.Listener {
     /** The full Station for a playing item, from whichever list it came from. */
     private Station findStation(String id) {
         for (Station s : store.getFavorites()) if (s.id.equals(id)) return s;
-        for (Station s : browseList) if (s.id.equals(id)) return s;
+        for (List<Station> list : countryLists.values()) for (Station s : list) if (s.id.equals(id)) return s;
+        for (Station s : onlineResults) if (s.id.equals(id)) return s;
         for (Station s : store.getLastPlaylist()) if (s.id.equals(id)) return s;
         return null;
     }
@@ -590,39 +631,104 @@ public class MainActivity extends Activity implements Updater.Listener {
 
     // ---- Lists -------------------------------------------------------------------------------
 
-    private void showTab(Tab newTab) {
-        tab = newTab;
-        tabFavorites.setSelected(tab == Tab.FAVORITES);
-        tabBrowse.setSelected(tab == Tab.BROWSE);
-        if (tab == Tab.BROWSE && browseList.isEmpty() && !loadingBrowse) {
-            loadBrowseList();
+    /** Builds a tab per country turned on in Settings, and loads their lists. */
+    private void updateCountries() {
+        List<Countries.Country> enabled = Countries.enabled(this);
+        boolean changed = enabled.size() != countries.size();
+        for (int i = 0; !changed && i < enabled.size(); i++) {
+            changed = !enabled.get(i).code.equals(countries.get(i).code);
         }
+        countries = enabled;
+        if (changed || countryTabs.isEmpty()) {
+            LinearLayout tabs = findViewById(R.id.tabs);
+            tabs.removeViews(1, tabs.getChildCount() - 1);
+            countryTabs.clear();
+            for (Countries.Country country : countries) {
+                Button button = (Button) getLayoutInflater().inflate(R.layout.tab_button, tabs, false);
+                button.setText(country.name);
+                button.setOnClickListener(v -> showTab(country.code));
+                colors.applyTo(button);
+                tabs.addView(button);
+                countryTabs.put(country.code, button);
+            }
+            if (!TAB_FAVORITES.equals(tab) && !countryTabs.containsKey(tab)) tab = TAB_FAVORITES;
+            updateTabSelection();
+        }
+        for (Countries.Country country : countries) {
+            String code = country.code;
+            if (!loadingCountries.contains(code)) countryLists.put(code, store.getCachedList(code));
+            // Quietly in the background, once per app start; the saved list shows meanwhile.
+            if (fetchedThisRun.add(code)) loadCountry(code);
+        }
+    }
+
+    private void showTab(String newTab) {
+        tab = newTab;
+        updateTabSelection();
+        List<Station> list = countryLists.get(tab);
+        if (list != null && list.isEmpty() && !loadingCountries.contains(tab)) loadCountry(tab);
         refreshList();
         scrollToPlaying();
     }
 
+    private void updateTabSelection() {
+        tabFavorites.setSelected(TAB_FAVORITES.equals(tab));
+        for (Map.Entry<String, Button> e : countryTabs.entrySet()) {
+            boolean selected = e.getKey().equals(tab);
+            e.getValue().setSelected(selected);
+            if (selected) {
+                Button button = e.getValue();
+                View scroll = findViewById(R.id.tab_scroll);
+                scroll.post(() -> ((android.widget.HorizontalScrollView) scroll).smoothScrollTo(
+                        Math.max(0, button.getLeft() - button.getWidth()), 0));
+            }
+        }
+    }
+
+    /** The stations the list shows now, without hidden ones. */
+    private List<Station> currentList() {
+        if (searching) return store.withoutHidden(searchResults());
+        if (TAB_FAVORITES.equals(tab)) return store.withoutHidden(store.getFavorites());
+        List<Station> list = countryLists.get(tab);
+        return list == null ? Collections.emptyList() : store.withoutHidden(list);
+    }
+
     private void refreshList() {
-        List<Station> stations = tab == Tab.FAVORITES ? store.getFavorites() : browseList;
+        List<Station> stations = currentList();
         adapter.setStations(stations, store.getFavoriteIds());
-        boolean loading = tab == Tab.BROWSE && loadingBrowse;
+        boolean loading = searching ? searchingOnline : loadingCountries.contains(tab);
         progress.setVisibility(loading && stations.isEmpty() ? View.VISIBLE : View.GONE);
         if (stations.isEmpty() && !loading) {
-            emptyView.setText(tab == Tab.FAVORITES ? R.string.empty_favorites : R.string.empty_browse);
+            if (searching) {
+                if (normalize(searchQuery).isEmpty()) {
+                    emptyView.setText(R.string.search_prompt);
+                } else if (searchError != null) {
+                    emptyView.setText(getString(R.string.search_failed, searchError));
+                } else {
+                    emptyView.setText(R.string.search_none);
+                }
+            } else if (TAB_FAVORITES.equals(tab)) {
+                emptyView.setText(R.string.empty_favorites);
+            } else if (countryErrors.containsKey(tab)) {
+                emptyView.setText(getString(R.string.load_failed, countryErrors.get(tab)));
+            } else {
+                emptyView.setText(R.string.empty_browse);
+            }
             emptyView.setVisibility(View.VISIBLE);
         } else {
             emptyView.setVisibility(View.GONE);
         }
     }
 
-    private void loadBrowseList() {
-        if (loadingBrowse) return;
-        loadingBrowse = true;
+    private void loadCountry(String code) {
+        if (!loadingCountries.add(code)) return;
+        countryErrors.remove(code);
         refreshList();
         background.execute(() -> {
             List<Station> result = null;
             String error = null;
             try {
-                result = store.fetchBrowseList();
+                result = store.fetchCountry(code);
             } catch (IOException e) {
                 error = e.getMessage();
             }
@@ -630,18 +736,155 @@ public class MainActivity extends Activity implements Updater.Listener {
             String finalError = error;
             mainHandler.post(() -> {
                 if (isDestroyed()) return;
-                loadingBrowse = false;
+                loadingCountries.remove(code);
                 if (finalResult != null) {
-                    browseList = finalResult;
+                    countryLists.put(code, finalResult);
                     store.updateFavoritesFrom(finalResult);
+                } else {
+                    countryErrors.put(code, String.valueOf(finalError));
                 }
                 refreshList();
-                if (finalResult == null && browseList.isEmpty()) {
-                    emptyView.setText(getString(R.string.load_failed, finalError));
-                    emptyView.setVisibility(View.VISIBLE);
-                }
             });
         });
+    }
+
+    // ---- Station menu (long press) ----------------------------------------------------------
+
+    private void showStationMenu(Station station) {
+        boolean favorite = store.getFavoriteIds().contains(station.id);
+        String[] items = {
+                getString(favorite ? R.string.menu_unfavorite : R.string.menu_favorite),
+                getString(R.string.menu_hide),
+        };
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(station.name)
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        store.toggleFavorite(station);
+                    } else {
+                        // Hidden right away; if it is playing, it keeps playing.
+                        store.hide(station);
+                        Toast.makeText(this, getString(R.string.hidden_toast, station.name),
+                                Toast.LENGTH_LONG).show();
+                    }
+                    refreshList();
+                    updateNowPlaying();
+                })
+                .show();
+    }
+
+    // ---- Search -----------------------------------------------------------------------------
+
+    private void setUpSearch() {
+        findViewById(R.id.open_search).setOnClickListener(v -> openSearch());
+        findViewById(R.id.search_close).setOnClickListener(v -> closeSearch());
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(Editable s) {
+                if (!searching) return;
+                searchQuery = s.toString();
+                searchGeneration++;
+                onlineResults = Collections.emptyList();
+                searchError = null;
+                mainHandler.removeCallbacks(onlineSearch);
+                searchingOnline = normalize(searchQuery).length() >= 2;
+                if (searchingOnline) mainHandler.postDelayed(onlineSearch, SEARCH_DELAY_MS);
+                refreshList();
+                if (!adapter.isEmpty()) listView.setSelection(0);
+            }
+        });
+        searchInput.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_SEARCH) return false;
+            hideKeyboard();
+            return true;
+        });
+    }
+
+    private void openSearch() {
+        if (searching) return;
+        searching = true;
+        searchQuery = "";
+        searchInput.setText("");
+        tabRow.setVisibility(View.GONE);
+        searchRow.setVisibility(View.VISIBLE);
+        searchInput.requestFocus();
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        searchInput.post(() -> imm.showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            OnBackInvokedCallback callback = this::closeSearch;
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+            backCallback = callback;
+        }
+        refreshList();
+    }
+
+    private void closeSearch() {
+        if (!searching) return;
+        searching = false;
+        searchGeneration++;
+        mainHandler.removeCallbacks(onlineSearch);
+        searchingOnline = false;
+        onlineResults = Collections.emptyList();
+        hideKeyboard();
+        searchInput.setText("");
+        searchRow.setVisibility(View.GONE);
+        tabRow.setVisibility(View.VISIBLE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backCallback != null) {
+            getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
+        refreshList();
+        scrollToPlaying();
+    }
+
+    private void hideKeyboard() {
+        getSystemService(InputMethodManager.class).hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
+    }
+
+    private void searchOnline() {
+        String query = searchQuery.trim();
+        int generation = searchGeneration;
+        background.execute(() -> {
+            List<Station> result = null;
+            String error = null;
+            try {
+                result = store.searchOnline(query);
+            } catch (IOException e) {
+                error = e.getMessage();
+            }
+            List<Station> finalResult = result;
+            String finalError = error;
+            mainHandler.post(() -> {
+                if (isDestroyed() || generation != searchGeneration) return;
+                searchingOnline = false;
+                if (finalResult != null) onlineResults = finalResult;
+                else searchError = String.valueOf(finalError);
+                refreshList();
+            });
+        });
+    }
+
+    /** Favorites and saved country lists that match, then the directory's results. */
+    private List<Station> searchResults() {
+        String query = normalize(searchQuery);
+        if (query.isEmpty()) return Collections.emptyList();
+        Map<String, Station> found = new LinkedHashMap<>();
+        for (Station s : store.getFavorites()) if (normalize(s.name).contains(query)) found.put(s.id, s);
+        for (Countries.Country c : countries) {
+            List<Station> list = countryLists.get(c.code);
+            if (list == null) continue;
+            for (Station s : list) if (!found.containsKey(s.id) && normalize(s.name).contains(query)) found.put(s.id, s);
+        }
+        for (Station s : onlineResults) if (!found.containsKey(s.id)) found.put(s.id, s);
+        return new ArrayList<>(found.values());
+    }
+
+    /** Lower case without accents, so "radio s" finds "Radio S" and "kossuth" finds "Kossuth". */
+    private static String normalize(String text) {
+        String plain = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return plain.replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT).trim();
     }
 
     private final class StationAdapter extends BaseAdapter {
@@ -690,13 +933,20 @@ public class MainActivity extends Activity implements Updater.Listener {
             name.setTextColor(isPlaying ? colors.accent : Color.WHITE);
             view.setBackgroundResource(isPlaying ? R.drawable.bg_row_selected : 0);
             if (isPlaying) colors.applyTo(view);
-            details.setText(station.details());
-            details.setVisibility(station.details().isEmpty() ? View.GONE : View.VISIBLE);
+            String info = station.details();
+            if (searching && !station.country.isEmpty()) {
+                // Search mixes countries: say where each station is from.
+                Countries.Country country = Countries.find(station.country);
+                String where = country != null ? country.name : station.country;
+                info = info.isEmpty() ? where : where + " · " + info;
+            }
+            details.setText(info);
+            details.setVisibility(info.isEmpty() ? View.GONE : View.VISIBLE);
 
             // Stars only in Favorites: they show what is marked, and tapping one removes the station
             // from the list right away (playback is not affected). Stations are favorited from the
             // now-playing star.
-            boolean showStar = tab == Tab.FAVORITES;
+            boolean showStar = !searching && TAB_FAVORITES.equals(tab);
             star.setVisibility(showStar ? View.VISIBLE : View.GONE);
             if (showStar) {
                 boolean favorite = favoriteIds.contains(station.id);

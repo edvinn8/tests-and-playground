@@ -2,9 +2,13 @@
 
 A small native Android internet radio meant for an Android car head unit (multimedia device).
 
-- **Stations:** the most-listened Serbian stations, loaded from the free
+- **Stations:** a tab per country (Serbia, Hungary and UK by default; Settings → Countries) with
+  its most-listened stations, loaded from the free
   [radio-browser.info](https://www.radio-browser.info) directory and cached for offline start-up.
-- **My stations:** tap ☆ next to a station to add it. Tapping a station in a list makes that list
+- **Search:** the magnifier searches your lists first, then the whole directory online.
+- **Hide:** long-press a station to hide it (or add it to My stations); Settings → Hidden stations
+  brings it back.
+- **My stations:** tap ☆ on the now-playing screen, or long-press a station, to add it. Tapping a station in a list makes that list
   the playlist, so next/previous (on screen or on the steering wheel) moves through it and wraps around.
 - **Steering-wheel buttons:** playback runs in a `MediaSessionService` (AndroidX Media3), which is
   what Android sends media buttons (play/pause, next, previous) to. The bottom bar shows
@@ -43,7 +47,7 @@ Requires Android 6.0 or newer (Media3's minimum).
 
 1. Get `app-debug.apk` onto the head unit: download it there in Chrome, or put it in Dropbox / on a USB stick.
 2. Open it from the file manager or Chrome's downloads. Android asks once to allow installs from that source.
-3. Open **CC Radio**, tap **Serbia**, pick a station.
+3. Open **CC Radio**, tap a country tab, pick a station.
 
 On Samsung phones (One UI 6+), **Auto Blocker** blocks APKs from outside the Play Store:
 turn it off in Settings → Security and privacy → Auto Blocker, install, then turn it back on.

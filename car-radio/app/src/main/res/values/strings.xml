@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">CC Radio</string>
     <string name="tab_favorites">★ My stations</string>
-    <string name="tab_browse">Serbia</string>
     <string name="previous">Previous station</string>
     <string name="next">Next station</string>
     <string name="play">Play</string>
@@ -9,7 +8,19 @@
     <string name="favorite">Add to my stations</string>
     <string name="unfavorite">Remove from my stations</string>
     <string name="nothing_playing">Pick a station</string>
-    <string name="empty_favorites">No stations yet.\nOpen “Serbia” and tap ☆ next to the ones you like.\nThe steering-wheel buttons then switch between them.</string>
+    <string name="empty_favorites">No stations yet.
+Play a station and tap ☆ next to its name, or long-press one in a list.
+The steering-wheel buttons then switch between them.</string>
+    <string name="search">Search stations</string>
+    <string name="search_hint">Search stations</string>
+    <string name="search_close">Close search</string>
+    <string name="search_prompt">Type a station name.\nYour lists are searched first, then all stations online.</string>
+    <string name="search_none">No stations found.</string>
+    <string name="search_failed">No stations found here, and the online search failed: %1$s</string>
+    <string name="menu_favorite">Add to My stations</string>
+    <string name="menu_unfavorite">Remove from My stations</string>
+    <string name="menu_hide">Hide station</string>
+    <string name="hidden_toast">%1$s is hidden. Unhide it in Settings → Hidden stations.</string>
     <string name="empty_browse">No stations found.</string>
     <string name="load_failed">Could not load stations: %1$s\nCheck the internet connection; you can reload the list in Settings.</string>
     <string name="status_retrying">Connection lost (%1$s), retrying…</string>
@@ -40,10 +51,22 @@
     <string name="color_brightness">Brightness</string>
     <string name="color_hex">Hex colour code</string>
     <string name="color_use">Use colour</string>
-    <string name="settings_stations_section">Station list</string>
-    <string name="settings_stations_info">%1$d stations · updated %2$s</string>
-    <string name="settings_stations_never">Not downloaded yet.</string>
-    <string name="settings_reload">Reload station list</string>
+    <string name="settings_stations_section">Stations</string>
+    <string name="settings_stations_info">%1$s: %2$d stations · updated %3$s</string>
+    <string name="settings_stations_country_never">%1$s: not downloaded yet</string>
+    <string name="settings_countries">Countries</string>
+    <string name="settings_countries_none">No countries: only My stations and search.</string>
+    <string name="settings_hidden">Hidden stations</string>
+    <string name="settings_hidden_none">None</string>
+    <plurals name="settings_hidden_summary">
+        <item quantity="one">%1$d station</item>
+        <item quantity="other">%1$d stations</item>
+    </plurals>
+    <string name="hidden_title">Hidden stations</string>
+    <string name="hidden_empty">No hidden stations.\nLong-press a station in a list and choose “Hide station”.</string>
+    <string name="hidden_unhide">Unhide</string>
+    <string name="hidden_unhide_named">Unhide %1$s</string>
+    <string name="settings_reload">Reload station lists</string>
     <string name="settings_reloading">Reloading…</string>
     <string name="settings_reload_failed">Could not reload: %1$s</string>
     <string name="settings_updates_section">Updates</string>
