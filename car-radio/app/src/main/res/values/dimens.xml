@@ -4,14 +4,15 @@
     <dimen name="tab_text">17sp</dimen>
 
     <dimen name="day_padding">16dp</dimen>
-    <dimen name="day_gap">10dp</dimen>
-    <dimen name="day_logo_min">72dp</dimen>
+    <dimen name="day_gap">16dp</dimen>
     <dimen name="day_name">26sp</dimen>
-    <dimen name="day_song">20sp</dimen>
-    <dimen name="day_prev">72dp</dimen>
-    <dimen name="day_prev_padding">20dp</dimen>
-    <dimen name="day_play">88dp</dimen>
-    <dimen name="day_play_padding">24dp</dimen>
+    <dimen name="day_song">18sp</dimen>
+    <dimen name="day_logo">128dp</dimen>
+    <dimen name="day_button_gap">14dp</dimen>
+    <dimen name="day_prev">60dp</dimen>
+    <dimen name="day_prev_padding">17dp</dimen>
+    <dimen name="day_play">76dp</dimen>
+    <dimen name="day_play_padding">21dp</dimen>
 
     <dimen name="night_padding">12dp</dimen>
     <dimen name="night_zone_width">120dp</dimen>

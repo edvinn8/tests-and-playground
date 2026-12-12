@@ -125,7 +125,10 @@ public class DebugActivity extends Activity {
 
     private String deviceInfo() {
         return Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ") · Android "
-                + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") · build " + Build.DISPLAY;
+                + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") · build " + Build.DISPLAY
+                + " · screen " + getResources().getConfiguration().screenWidthDp + "×"
+                + getResources().getConfiguration().screenHeightDp + "dp @"
+                + getResources().getDisplayMetrics().density + "x";
     }
 
     private String exportText() {

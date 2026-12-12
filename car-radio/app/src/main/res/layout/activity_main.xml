@@ -16,20 +16,89 @@
         android:layout_height="match_parent"
         android:layout_weight="58"
         android:orientation="vertical"
-        android:padding="@dimen/day_padding">
+        android:paddingStart="@dimen/day_padding"
+        android:paddingEnd="@dimen/day_padding"
+        android:paddingBottom="@dimen/day_padding">
 
+        <!-- Top bar: status on the left, night mode and settings on the right. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/now_state"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_pill_live"
+                android:letterSpacing="0.06"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:textColor="@color/accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/night_toggle"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/night_mode"
+                android:padding="14dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_moon"
+                android:tint="@color/text_secondary" />
+
+            <!-- The dot marks an available app update. -->
+            <FrameLayout
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="4dp">
+
+                <ImageButton
+                    android:id="@+id/open_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/settings_title"
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_settings"
+                    android:tint="@color/text_secondary" />
+
+                <View
+                    android:id="@+id/settings_update_dot"
+                    android:layout_width="10dp"
+                    android:layout_height="10dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_update_dot"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- Cover (fixed size) with the station name beside it; the row takes the spare height. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:minHeight="@dimen/day_logo_min"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <io.github.edvinn8.carradio.SquareImageView
+            <ImageView
                 android:id="@+id/now_logo"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
+                android:layout_width="@dimen/day_logo"
+                android:layout_height="@dimen/day_logo"
                 android:background="@drawable/logo_background"
                 android:importantForAccessibility="no"
                 android:scaleType="fitCenter" />
@@ -37,29 +106,14 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
+                android:layout_marginStart="@dimen/day_gap"
                 android:layout_weight="1"
                 android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/now_state"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_pill_live"
-                    android:letterSpacing="0.06"
-                    android:paddingStart="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
-                    android:textColor="@color/accent"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/now_station"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:ellipsize="end"
                     android:maxLines="2"
                     android:textColor="@android:color/white"
@@ -75,82 +129,36 @@
                     android:maxLines="1"
                     android:textColor="@color/text_secondary"
                     android:textSize="15sp" />
-            </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top"
-                android:orientation="vertical">
+                <LinearLayout
+                    android:id="@+id/now_song_block"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-                <ImageButton
-                    android:id="@+id/night_toggle"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/night_mode"
-                    android:padding="12dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_moon"
-                    android:tint="@color/text_secondary" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.08"
+                        android:text="@string/now_on_air"
+                        android:textAllCaps="true"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
 
-                <!-- The dot marks an available app update. -->
-                <FrameLayout
-                    android:layout_width="56dp"
-                    android:layout_height="56dp">
-
-                    <ImageButton
-                        android:id="@+id/open_settings"
+                    <TextView
+                        android:id="@+id/now_song"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="?android:attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/settings_title"
-                        android:padding="12dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_settings"
-                        android:tint="@color/text_secondary" />
-
-                    <View
-                        android:id="@+id/settings_update_dot"
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:layout_gravity="top|end"
-                        android:layout_marginTop="10dp"
-                        android:layout_marginEnd="10dp"
-                        android:background="@drawable/bg_update_dot"
-                        android:importantForAccessibility="no"
-                        android:visibility="gone" />
-                </FrameLayout>
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="@color/accent"
+                        android:textSize="@dimen/day_song"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/now_song_block"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/day_gap"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.08"
-                android:text="@string/now_on_air"
-                android:textAllCaps="true"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/now_song"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:textColor="@color/accent"
-                android:textSize="@dimen/day_song"
-                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
@@ -175,8 +183,8 @@
                 android:id="@+id/play_stop"
                 android:layout_width="@dimen/day_play"
                 android:layout_height="@dimen/day_play"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
+                android:layout_marginStart="@dimen/day_button_gap"
+                android:layout_marginEnd="@dimen/day_button_gap"
                 android:background="@drawable/bg_circle_accent"
                 android:contentDescription="@string/play"
                 android:padding="@dimen/day_play_padding"
@@ -202,8 +210,8 @@
 
             <ImageButton
                 android:id="@+id/open_volume"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/volume_title"
                 android:padding="16dp"
@@ -213,8 +221,8 @@
 
             <ImageButton
                 android:id="@+id/now_star"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/favorite"
                 android:padding="14dp"
