@@ -70,6 +70,11 @@
                 android:src="@drawable/ic_volume"
                 android:tint="@color/night_text_secondary" />
 
+            <!-- Balances the two buttons on the right, so the status text is centred. -->
+            <View
+                android:layout_width="56dp"
+                android:layout_height="1dp" />
+
             <TextView
                 android:id="@+id/night_status"
                 android:layout_width="0dp"

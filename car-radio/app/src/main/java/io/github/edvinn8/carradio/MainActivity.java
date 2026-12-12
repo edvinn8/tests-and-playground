@@ -190,6 +190,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         nightPlayStop = findViewById(R.id.night_play_stop);
         nightDots = findViewById(R.id.night_dots);
         nowLogo.setClipToOutline(true);
+        // Tap the cover to switch it: logo found online, initials, radio picture.
+        nowLogo.setOnClickListener(v -> nextCover());
         nightLogo.setClipToOutline(true);
 
         // Hardware volume keys control the radio, not the ringer, while the app is open.
@@ -293,6 +295,7 @@ public class MainActivity extends Activity implements Updater.Listener {
         // Countries may have been turned on or off, lists reloaded or stations unhidden in Settings.
         updateCountries();
         refreshList();
+        updateNowPlaying(); // e.g. the country line turned on or off
 
         resumed = true;
         Updater updater = Updater.get(this);
@@ -495,6 +498,19 @@ public class MainActivity extends Activity implements Updater.Listener {
         updateNowPlaying();
     }
 
+    private void nextCover() {
+        MediaItem item = controller == null ? null : controller.getCurrentMediaItem();
+        Station station = item == null ? null : findStation(item.mediaId);
+        if (station == null) return;
+        int cover = StationArt.nextCover(this, station);
+        Toast.makeText(this, cover == StationArt.COVER_ONLINE ? R.string.cover_online
+                : cover == StationArt.COVER_INITIALS ? R.string.cover_initials : R.string.cover_generic,
+                Toast.LENGTH_SHORT).show();
+        logoId = ""; // Load again with the new choice.
+        updateLogos(item);
+        adapter.notifyDataSetChanged();
+    }
+
     private String countryLineId;
     private String countryLineText = "";
 
@@ -581,7 +597,7 @@ public class MainActivity extends Activity implements Updater.Listener {
         nowState.setBackgroundResource(live ? R.drawable.bg_pill_live : R.drawable.bg_pill_muted);
         colors.applyTo(nowState);
         nowState.setTextColor(live ? colors.accent : getColor(R.color.text_secondary));
-        String country = item == null ? "" : countryLine(item.mediaId);
+        String country = item == null || !DisplayPrefs.showCountry(this) ? "" : countryLine(item.mediaId);
         nowCountry.setText(country);
         nowCountry.setVisibility(country.isEmpty() ? View.GONE : View.VISIBLE);
         nowDetails.setText(details);

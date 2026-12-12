@@ -2,6 +2,8 @@ package io.github.edvinn8.carradio;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -24,8 +26,16 @@ import com.bumptech.glide.request.target.Target;
 
 import java.util.Locale;
 
-/** Station logos: the directory's favicon when it loads, otherwise a colored initials tile. */
+/**
+ * Station logos: the directory's favicon when it loads, otherwise a colored initials tile.
+ * Each station's cover can be switched (tap the cover) between the logo found online, the
+ * initials tile and a generic radio picture.
+ */
 public final class StationArt {
+    /** The cover a station shows. */
+    static final int COVER_ONLINE = 0, COVER_INITIALS = 1, COVER_GENERIC = 2;
+    private static final String PREFS = "covers";
+
     private static final int[] TILE_COLORS = {
             0xFF3949AB, 0xFF00897B, 0xFFD81B60, 0xFF8E24AA, 0xFF43A047,
             0xFFF4511E, 0xFF1E88E5, 0xFF6D4C41, 0xFF5E35B1, 0xFFC0CA33,
@@ -45,6 +55,12 @@ public final class StationArt {
     public static void load(ImageView view, Station station) {
         Drawable tile = new InitialsTile(station.name);
         view.setTag(R.id.logo_station, station.id);
+        int cover = getCover(view.getContext(), station.id);
+        if (cover != COVER_ONLINE) {
+            Glide.with(view).clear(view);
+            view.setImageDrawable(cover == COVER_INITIALS ? tile : generic(view.getContext()));
+            return;
+        }
         String siteLogo = LogoFinder.cached(view.getContext(), station.id);
         boolean siteKnown = siteLogo != null;
         boolean hasSiteLogo = siteKnown && !siteLogo.isEmpty();
@@ -133,6 +149,61 @@ public final class StationArt {
         } else {
             request.error(tile).into(view);
         }
+    }
+
+    static int getCover(Context context, String stationId) {
+        return prefs(context).getInt(stationId, COVER_ONLINE);
+    }
+
+    /**
+     * Switches the station to its next cover: online logo, initials, generic picture, and round.
+     * The online logo is skipped when the station is known to have none. Returns the new cover.
+     */
+    static int nextCover(Context context, Station station) {
+        int cover = (getCover(context, station.id) + 1) % 3;
+        String site = LogoFinder.cached(context, station.id);
+        boolean noLogo = station.favicon.isEmpty() && site != null && site.isEmpty();
+        if (cover == COVER_ONLINE && noLogo) cover = COVER_INITIALS;
+        if (cover == COVER_ONLINE) prefs(context).edit().remove(station.id).apply();
+        else prefs(context).edit().putInt(station.id, cover).apply();
+        return cover;
+    }
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** A radio picture on the panel colour, in the accent colour; a placeholder for now. */
+    private static Drawable generic(Context context) {
+        AppColors colors = AppColors.get(context);
+        Drawable icon = context.getDrawable(R.drawable.ic_radio).mutate();
+        icon.setTintList(ColorStateList.valueOf(colors.accent));
+        return new IconTile(colors.tabSelected, icon);
+    }
+
+    private static final class IconTile extends Drawable {
+        private final Paint background = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Drawable icon;
+
+        IconTile(int color, Drawable icon) {
+            background.setColor(color);
+            this.icon = icon;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            Rect b = getBounds();
+            canvas.drawRect(b, background);
+            int size = (int) (Math.min(b.width(), b.height()) * 0.5f);
+            int left = b.centerX() - size / 2;
+            int top = b.centerY() - size / 2;
+            icon.setBounds(left, top, left + size, top + size);
+            icon.draw(canvas);
+        }
+
+        @Override public void setAlpha(int alpha) { background.setAlpha(alpha); icon.setAlpha(alpha); }
+        @Override public void setColorFilter(ColorFilter cf) { background.setColorFilter(cf); }
+        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
     }
 
     private static boolean isAlive(ImageView view) {

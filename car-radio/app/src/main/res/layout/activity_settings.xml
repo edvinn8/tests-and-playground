@@ -108,6 +108,24 @@
             <TextView
                 style="@style/SettingsSection"
                 android:layout_marginTop="32dp"
+                android:text="@string/settings_now_playing_section" />
+
+            <CheckBox
+                android:id="@+id/settings_show_country"
+                style="@style/SettingsRadio"
+                android:text="@string/settings_show_country" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_cover_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/SettingsSection"
+                android:layout_marginTop="32dp"
                 android:text="@string/settings_colors_section" />
 
             <TextView
