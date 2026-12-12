@@ -114,6 +114,47 @@ The steering-wheel buttons then switch between them.</string>
     <string name="update_channel">App updates</string>
     <string name="update_notification_title">CC Radio %1$s is available</string>
     <string name="update_notification_text">Tap to download and install.</string>
+    <string name="settings_dashboard_section">Dashboard</string>
+    <string name="settings_dashboard_frequency">Show a frequency (FM 98.50 MHz)</string>
+    <string name="settings_dashboard_track">Show the station number (Track 3)</string>
+    <string name="settings_dashboard_off">Off</string>
+    <string name="settings_dashboard_hint">What the instrument cluster shows while CC Radio plays. To set a station\'s frequency, long-press it in the list.</string>
+
+    <!-- Station menu: the frequency shown on the dashboard. -->
+    <string name="menu_dashboard_frequency">Dashboard: FM %1$s MHz</string>
+    <string name="dashboard_frequency_title">Dashboard frequency</string>
+    <string name="dashboard_frequency_subtitle">Shown on the instrument cluster while this station plays</string>
+    <string name="dashboard_frequency_hint">e.g. 98.5</string>
+    <string name="dashboard_frequency_auto">Automatic: %1$s MHz</string>
+    <string name="dashboard_frequency_invalid">Enter a frequency from 87.5 to 108.0</string>
+    <string name="dashboard_frequency_save">Save</string>
+    <string name="dashboard_frequency_reset">Automatic</string>
+
+    <!-- Hidden CAN debug screen (long-press the version in Settings). -->
+    <string name="can_title">CAN debug</string>
+    <string name="can_debug_only">DEBUG ONLY</string>
+    <string name="can_presets_section">Presets</string>
+    <string name="can_preset_source">Source radio</string>
+    <string name="can_preset_fm">FM 98.50</string>
+    <string name="can_preset_text1">Text TEST (C5, state 1)</string>
+    <string name="can_preset_text2">Text TEST (C5, state 2)</string>
+    <string name="can_text_section">Text (C5)</string>
+    <string name="can_text_hint">ASCII, up to 16</string>
+    <string name="can_state1">1</string>
+    <string name="can_state2">2</string>
+    <string name="can_text_send">Send as C5</string>
+    <string name="can_raw_section">Raw frame</string>
+    <string name="can_raw_hint">2E C0 02 01 01 3B</string>
+    <string name="can_raw_send">Send</string>
+    <string name="can_raw_note">Debug only: this channel also carries commands that change car settings. Send only documented frames.</string>
+    <string name="can_log_section">Sent (last 20)</string>
+    <string name="can_log_empty">Nothing sent yet.</string>
+    <string name="can_warn_not_hex">Not hex bytes. Example: 2E C0 02 01 01 3B</string>
+    <string name="can_warn_short">Only frames longer than 4 bytes are forwarded to the decoder.</string>
+    <string name="can_warn_header">Doesn\'t start with 2E. It will be sent as typed.</string>
+    <string name="can_warn_length">The length byte says %1$d data bytes, but there are %2$d. It will be sent as typed.</string>
+    <string name="can_warn_checksum">Checksum is %1$s, expected %2$s. It will be sent as typed.</string>
+
     <string name="settings_developer_section">Developer</string>
     <string name="settings_debugger">Button debugger</string>
     <string name="settings_version">CC Radio %1$s</string>

@@ -128,6 +128,16 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         showVolume.setChecked(DisplayPrefs.showVolume(this));
         showVolume.setOnCheckedChangeListener((button, checked) -> DisplayPrefs.setShowVolume(this, checked));
 
+        RadioGroup dashboard = findViewById(R.id.dashboard_mode_group);
+        String dashboardMode = Dashboard.mode(this);
+        dashboard.check(Dashboard.MODE_OFF.equals(dashboardMode) ? R.id.dashboard_mode_off
+                : Dashboard.MODE_TRACK.equals(dashboardMode) ? R.id.dashboard_mode_track
+                : R.id.dashboard_mode_frequency);
+        dashboard.setOnCheckedChangeListener((group, checkedId) -> Dashboard.setMode(this,
+                checkedId == R.id.dashboard_mode_off ? Dashboard.MODE_OFF
+                        : checkedId == R.id.dashboard_mode_track ? Dashboard.MODE_TRACK
+                        : Dashboard.MODE_FREQUENCY));
+
         carStart = findViewById(R.id.settings_car_start);
         carAutoplay = findViewById(R.id.settings_car_autoplay);
         carPermission = findViewById(R.id.settings_car_permission);
@@ -144,8 +154,13 @@ public class SettingsActivity extends Activity implements Updater.Listener {
 
         findViewById(R.id.settings_debugger).setOnClickListener(
                 v -> startActivity(new Intent(this, DebugActivity.class)));
-        ((TextView) findViewById(R.id.settings_version)).setText(
-                getString(R.string.settings_version, BuildConfigHolder.versionName(this)));
+        TextView version = findViewById(R.id.settings_version);
+        version.setText(getString(R.string.settings_version, BuildConfigHolder.versionName(this)));
+        // Hidden: the CAN debug screen.
+        version.setOnLongClickListener(v -> {
+            startActivity(new Intent(this, CanDebugActivity.class));
+            return true;
+        });
     }
 
     @Override

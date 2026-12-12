@@ -21,4 +21,7 @@
     <color name="night_text_secondary">#FF8A929E</color>
     <color name="night_accent">#FF1BA8BE</color>
     <color name="night_dot">#FF3A4350</color>
+
+    <!-- Warnings on the CAN debug screen. -->
+    <color name="can_warning">#FFFBBF24</color>
 </resources>

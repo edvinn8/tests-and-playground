@@ -67,6 +67,7 @@ public class PlaybackService extends MediaSessionService {
     private StationStore store;
     private int retries;
     private CarStart.Watcher carWatcher;
+    private Dashboard dashboard;
     private final BroadcastReceiver vendorKeyReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -120,6 +121,8 @@ public class PlaybackService extends MediaSessionService {
         }
         carWatcher = new CarStart.Watcher(this);
         carWatcher.start();
+        dashboard = new Dashboard(this, exoPlayer);
+        dashboard.start();
     }
 
     @Override
@@ -140,6 +143,7 @@ public class PlaybackService extends MediaSessionService {
         handler.removeCallbacksAndMessages(null);
         unregisterReceiver(vendorKeyReceiver);
         carWatcher.stop();
+        dashboard.stop();
         if (session != null) {
             session.getPlayer().release();
             session.release();

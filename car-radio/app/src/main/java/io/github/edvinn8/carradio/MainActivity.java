@@ -14,6 +14,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.inputmethod.EditorInfo;
@@ -1016,7 +1017,7 @@ public class MainActivity extends Activity implements Updater.Listener {
 
     private void showStationMenu(Station station) {
         boolean favorite = store.getFavoriteIds().contains(station.id);
-        new AppDialog(this)
+        AppDialog menu = new AppDialog(this)
                 .station(station)
                 .row(favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border,
                         getString(favorite ? R.string.menu_unfavorite : R.string.menu_favorite), 0, () -> {
@@ -1030,8 +1031,67 @@ public class MainActivity extends Activity implements Updater.Listener {
                     Toast.makeText(this, getString(R.string.hidden_toast, station.name), Toast.LENGTH_LONG).show();
                     refreshList();
                     updateNowPlaying();
-                })
-                .show();
+                });
+        if (Dashboard.MODE_FREQUENCY.equals(Dashboard.mode(this))) {
+            String mhz = Dashboard.formatMhz(Dashboard.frequency(this, station.id, station.name));
+            menu.row(R.drawable.ic_radio, getString(R.string.menu_dashboard_frequency, mhz), false,
+                    () -> editDashboardFrequency(station));
+        }
+        menu.show();
+    }
+
+    /** Sets the FM frequency the instrument cluster shows for a station, or back to automatic. */
+    private void editDashboardFrequency(Station station) {
+        EditText input = new EditText(this);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        input.setSingleLine(true);
+        input.setTextSize(22);
+        input.setTextColor(Color.WHITE);
+        input.setHintTextColor(getColor(R.color.text_secondary));
+        input.setHint(R.string.dashboard_frequency_hint);
+        if (Dashboard.hasOwnFrequency(this, station.id)) {
+            input.setText(Dashboard.formatMhz(Dashboard.frequency(this, station.id, station.name)));
+            input.setSelection(input.length());
+        }
+        int auto = Dashboard.frequencyInName(station.name);
+        if (auto == 0) auto = Dashboard.madeUpFrequency(station.id);
+        TextView note = new TextView(this);
+        note.setText(getString(R.string.dashboard_frequency_auto, Dashboard.formatMhz(auto)));
+        note.setTextColor(getColor(R.color.text_secondary));
+        note.setTextSize(15);
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        content.setPadding(pad, pad / 2, pad, 0);
+        content.addView(input);
+        content.addView(note);
+
+        AppDialog dialog = new AppDialog(this)
+                .title(getString(R.string.dashboard_frequency_title),
+                        getString(R.string.dashboard_frequency_subtitle))
+                .view(content);
+        dialog.secondary(getString(R.string.dashboard_frequency_reset), v -> {
+            Dashboard.setFrequency(this, station.id, 0);
+            dialog.dismiss();
+        });
+        Runnable save = () -> {
+            int frequency = Dashboard.parseMhz(input.getText().toString());
+            if (frequency == 0) {
+                input.setError(getString(R.string.dashboard_frequency_invalid));
+                return;
+            }
+            Dashboard.setFrequency(this, station.id, frequency);
+            dialog.dismiss();
+        };
+        dialog.primary(getString(R.string.dashboard_frequency_save), v -> save.run());
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId != EditorInfo.IME_ACTION_DONE) return false;
+            save.run();
+            return true;
+        });
+        dialog.show();
     }
 
     // ---- Search -----------------------------------------------------------------------------

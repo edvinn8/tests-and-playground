@@ -131,6 +131,40 @@
             <TextView
                 style="@style/SettingsSection"
                 android:layout_marginTop="32dp"
+                android:text="@string/settings_dashboard_section" />
+
+            <RadioGroup
+                android:id="@+id/dashboard_mode_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <RadioButton
+                    android:id="@+id/dashboard_mode_frequency"
+                    style="@style/SettingsRadio"
+                    android:text="@string/settings_dashboard_frequency" />
+
+                <RadioButton
+                    android:id="@+id/dashboard_mode_track"
+                    style="@style/SettingsRadio"
+                    android:text="@string/settings_dashboard_track" />
+
+                <RadioButton
+                    android:id="@+id/dashboard_mode_off"
+                    style="@style/SettingsRadio"
+                    android:text="@string/settings_dashboard_off" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_dashboard_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/SettingsSection"
+                android:layout_marginTop="32dp"
                 android:text="@string/settings_colors_section" />
 
             <TextView

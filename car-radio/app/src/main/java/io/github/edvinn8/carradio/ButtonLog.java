@@ -45,6 +45,8 @@ public final class ButtonLog {
     public static final String SRC_MOTION = "MOTION";
     /** Start-up, shutdown, screen, ignition and network events: kept across restarts. */
     public static final String SRC_POWER = "POWER";
+    /** What we send to the instrument cluster: station display and CAN debug frames. */
+    public static final String SRC_DASHBOARD = "DASHBOARD";
 
     private static final String POWER_FILE = "power_log.txt";
     private static final int MAX_POWER_LINES = 300;
