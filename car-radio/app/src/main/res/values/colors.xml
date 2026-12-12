@@ -1,19 +1,24 @@
 <resources>
-    <color name="background">#FF0F1216</color>
-    <color name="surface">#FF1A1F26</color>
-    <color name="accent">#FFFFB020</color>
-    <color name="accent_bg">#FF3A2A06</color>
-    <color name="tab_selected">#FF2E3642</color>
-    <color name="text_secondary">#FFA0A8B4</color>
+    <!--
+    Default palette, after the dashboard (navy page, indigo side menu, cyan accent).
+    Settings → Colours can change background and accent: AppColors swaps these values at runtime,
+    so each colour below must stay distinct (they are lookup keys).
+    -->
+    <color name="background">#FF0A0E1A</color>
+    <color name="surface">#FF141C39</color>
+    <color name="accent">#FF22D3EE</color>
+    <color name="accent_bg">#FF0D2A35</color>
+    <color name="tab_selected">#FF1E2A52</color>
+    <color name="text_secondary">#FFA7AEC2</color>
 
     <!-- Night mode: near-black, dimmed text and accent, less glare in a dark car. -->
-    <color name="night_background">#FF000000</color>
-    <color name="night_zone">#FF0A0C0F</color>
-    <color name="night_divider">#FF1A1F26</color>
-    <color name="night_button">#FF12161B</color>
+    <color name="night_background">#FF03040A</color>
+    <color name="night_zone">#FF06080F</color>
+    <color name="night_divider">#FF0F1428</color>
+    <color name="night_button">#FF0B1020</color>
     <!-- Station name at night: light grey, not white, so it does not glare. -->
     <color name="night_title">#FFB4BAC2</color>
     <color name="night_text_secondary">#FF8A929E</color>
-    <color name="night_accent">#FFD9A034</color>
+    <color name="night_accent">#FF1BA8BE</color>
     <color name="night_dot">#FF3A4350</color>
 </resources>

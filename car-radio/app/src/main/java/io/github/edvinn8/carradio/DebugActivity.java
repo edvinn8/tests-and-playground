@@ -47,6 +47,7 @@ public class DebugActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_debug);
+        AppColors.get(this).apply(this);
 
         ((TextView) findViewById(R.id.device_info)).setText(deviceInfo());
         lastView = findViewById(R.id.last_event);

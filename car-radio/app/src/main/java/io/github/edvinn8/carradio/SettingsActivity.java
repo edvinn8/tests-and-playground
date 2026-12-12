@@ -7,12 +7,15 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.graphics.drawable.GradientDrawable;
 import android.provider.Settings;
 import android.text.format.DateUtils;
 import android.text.format.Formatter;
 import android.widget.Button;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
@@ -40,11 +43,24 @@ public class SettingsActivity extends Activity implements Updater.Listener {
     private TextView updateNotes;
     private ProgressBar updateProgress;
     private Button updateButton;
+    private AppColors colors;
+
+    /** Background presets: the dashboard's page and side-menu shades first, then a few others. */
+    private static final int[] BACKGROUNDS = {
+            0xFF0A0E1A, 0xFF141A44, 0xFF0E1338, 0xFF0B1120, 0xFF15171C, 0xFF000000, 0xFF08160F, 0xFF1C0B12,
+    };
+    /** Accent presets: the dashboard's cyan first. */
+    private static final int[] ACCENTS = {
+            0xFF22D3EE, 0xFF4F5BD5, 0xFF9AA0CD, 0xFF34D399, 0xFF3B82F6, 0xFFA78BFA, 0xFFE0484D,
+            0xFFA3E635, 0xFFE5E7EB,
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+        colors = AppColors.get(this);
+        colors.apply(this);
         nightMode = new NightMode(this);
 
         findViewById(R.id.settings_back).setOnClickListener(v -> finish());
@@ -62,6 +78,15 @@ public class SettingsActivity extends Activity implements Updater.Listener {
             nightMode.setMode(selected);
             if (NightMode.SUN.equals(selected) && !nightMode.hasLocationPermission()) askForLocation();
             updateSunInfo();
+        });
+
+        buildSwatches(R.id.settings_background_swatches, BACKGROUNDS, colors.background,
+                R.string.color_pick_background, true);
+        buildSwatches(R.id.settings_accent_swatches, ACCENTS, colors.accent,
+                R.string.color_pick_accent, false);
+        findViewById(R.id.settings_colors_reset).setOnClickListener(v -> {
+            AppColors.reset(this);
+            recreate();
         });
 
         store = new StationStore(this);
@@ -92,6 +117,10 @@ public class SettingsActivity extends Activity implements Updater.Listener {
     @Override
     protected void onResume() {
         super.onResume();
+        if (colors.isStale()) {
+            recreate();
+            return;
+        }
         nightMode.refreshLocation();
         updateSunInfo();
         updater.addListener(this);
@@ -107,6 +136,55 @@ public class SettingsActivity extends Activity implements Updater.Listener {
     protected void onPause() {
         super.onPause();
         updater.removeListener(this);
+    }
+
+    /** One row of round colour swatches, plus a "custom" one that opens the colour picker. */
+    private void buildSwatches(int rowId, int[] presets, int selected, int pickTitle, boolean background) {
+        LinearLayout row = findViewById(rowId);
+        float dp = getResources().getDisplayMetrics().density;
+        int size = (int) (52 * dp);
+        boolean isPreset = false;
+        for (int color : presets) {
+            boolean on = color == selected;
+            isPreset |= on;
+            View swatch = new View(this);
+            swatch.setBackground(swatchDrawable(color, on, dp));
+            swatch.setContentDescription(String.format(java.util.Locale.ROOT, "#%06X", color & 0xFFFFFF));
+            swatch.setOnClickListener(v -> pick(color, background));
+            addSwatch(row, swatch, size, dp);
+        }
+        TextView custom = new TextView(this);
+        custom.setGravity(Gravity.CENTER);
+        custom.setText("+");
+        custom.setTextSize(24);
+        custom.setTextColor(0xFFFFFFFF);
+        // When the colour in use is not a preset, the custom swatch shows it, selected.
+        custom.setBackground(isPreset ? swatchDrawable(0x00000000, false, dp) : swatchDrawable(selected, true, dp));
+        if (!isPreset) custom.setText("");
+        custom.setContentDescription(getString(R.string.settings_color_custom));
+        custom.setOnClickListener(v -> ColorPickerDialog.show(this, pickTitle, selected,
+                color -> pick(color, background)));
+        addSwatch(row, custom, size, dp);
+    }
+
+    private static GradientDrawable swatchDrawable(int color, boolean selected, float dp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(color);
+        d.setStroke((int) ((selected ? 3 : 1) * dp), selected ? 0xFFFFFFFF : 0x55FFFFFF);
+        return d;
+    }
+
+    private static void addSwatch(LinearLayout row, View swatch, int size, float dp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+        lp.setMarginEnd((int) (12 * dp));
+        row.addView(swatch, lp);
+    }
+
+    private void pick(int color, boolean background) {
+        if (background) AppColors.setBackground(this, color);
+        else AppColors.setAccent(this, color);
+        recreate();
     }
 
     private void askForNotifications() {

@@ -60,6 +60,7 @@ public class MainActivity extends Activity implements Updater.Listener {
     /** Opening the app checks for updates when the last check is older than this. */
     private static final long CHECK_ON_OPEN_MS = 6 * 60 * 60 * 1000L;
     private AlertDialog updateDialog;
+    private AppColors colors;
     private boolean resumed;
 
     private enum Tab { FAVORITES, BROWSE }
@@ -119,6 +120,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         UpdateJobService.schedule(this);
         askForNotificationsOnce();
         setContentView(R.layout.activity_main);
+        colors = AppColors.get(this);
+        colors.apply(this);
         store = new StationStore(this);
         nightMode = new NightMode(this);
 
@@ -135,6 +138,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         nowSongBlock = findViewById(R.id.now_song_block);
         nowSong = findViewById(R.id.now_song);
         playStop = findViewById(R.id.play_stop);
+        // Icon on the accent-coloured play button: dark on light accents, white on dark ones.
+        playStop.setImageTintList(android.content.res.ColorStateList.valueOf(colors.onAccent));
         nowStar = findViewById(R.id.now_star);
 
         nightRoot = findViewById(R.id.night_root);
@@ -208,6 +213,11 @@ public class MainActivity extends Activity implements Updater.Listener {
     @Override
     protected void onResume() {
         super.onResume();
+        if (colors.isStale()) {
+            // Colours were changed in Settings: rebuild the screen with the new palette.
+            recreate();
+            return;
+        }
         // Settings may have changed, and scheduled night mode needs the clock checked.
         mainHandler.removeCallbacks(nightCheck);
         nightMode.refreshLocation();
@@ -276,6 +286,7 @@ public class MainActivity extends Activity implements Updater.Listener {
             bindUpdateDialog();
         });
         updateDialog.show();
+        colors.applyTo(body);
     }
 
     /** Shows download progress and errors in the open pop-up. */
@@ -360,9 +371,7 @@ public class MainActivity extends Activity implements Updater.Listener {
         night = wanted;
         dayRoot.setVisibility(night ? View.GONE : View.VISIBLE);
         nightRoot.setVisibility(night ? View.VISIBLE : View.GONE);
-        int bars = getColor(night ? R.color.night_background : R.color.background);
-        getWindow().setStatusBarColor(bars);
-        getWindow().setNavigationBarColor(bars);
+        colors.setBars(this, night);
     }
 
     // ---- Playback ----------------------------------------------------------------------------
@@ -458,7 +467,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         nowState.setText(stateLabel);
         nowState.setVisibility(item == null ? View.INVISIBLE : View.VISIBLE);
         nowState.setBackgroundResource(live ? R.drawable.bg_pill_live : R.drawable.bg_pill_muted);
-        nowState.setTextColor(getColor(live ? R.color.accent : R.color.text_secondary));
+        colors.applyTo(nowState);
+        nowState.setTextColor(live ? colors.accent : getColor(R.color.text_secondary));
         nowDetails.setText(details);
         nowSong.setText(song);
         nowSongBlock.setVisibility(song == null ? View.GONE : View.VISIBLE);
@@ -545,6 +555,7 @@ public class MainActivity extends Activity implements Updater.Listener {
             lp.setMarginStart(i == 0 ? 0 : (int) (10 * density));
             dot.setLayoutParams(lp);
             dot.setBackgroundResource(current ? R.drawable.bg_dot_night_active : R.drawable.bg_dot_night);
+            colors.applyTo(dot);
             nightDots.addView(dot);
         }
     }
@@ -676,8 +687,9 @@ public class MainActivity extends Activity implements Updater.Listener {
 
             name.setText(station.name);
             boolean isPlaying = station.id.equals(playingId);
-            name.setTextColor(isPlaying ? getColor(R.color.accent) : Color.WHITE);
+            name.setTextColor(isPlaying ? colors.accent : Color.WHITE);
             view.setBackgroundResource(isPlaying ? R.drawable.bg_row_selected : 0);
+            if (isPlaying) colors.applyTo(view);
             details.setText(station.details());
             details.setVisibility(station.details().isEmpty() ? View.GONE : View.VISIBLE);
 

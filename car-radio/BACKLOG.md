@@ -10,11 +10,15 @@ shipped in.
   block checks; fall back to the releases Atom feed if that happens.
 - Silent updates: from Android 12, once the app installed itself, Android may skip the confirm tap.
 
+### Stations (in progress)
+- More countries: Hungary, UK; Settings → Countries turns each list on or off.
+- Search stations.
+- Hide stations; Settings → Hidden stations lists them, unhide from there.
+
 ### UX polish
 - Volume panel: try on the head unit; if the unit ignores Android's media volume, look for a
   vendor volume API.
 - Night mode: tweaks for dimmer/darker (brightness level, accent color).
-- Station list: search box; other countries (country picker in Settings).
 - Larger "now playing" text option for the head unit.
 - Station logos in the night screen's edge zones.
 
@@ -41,3 +45,5 @@ shipped in.
 - 0.7 – Volume panel (3 s auto-hide); list scrolls to the playing station; bigger control icons.
 - 0.8 – In-app updates from GitHub Releases (CI builds and publishes, Settings → Updates,
   background check with notification); 0.8.6 adds a dot on the settings button.
+- 0.10 – Colours: dashboard palette (navy + cyan) by default; Settings → Colours picks
+  background and accent (presets or custom).
