@@ -1,9 +1,9 @@
-# Builds Car Radio and publishes it as a GitHub release when its versionName changes.
+# Builds CC Radio and publishes it as a GitHub release when its versionName changes.
 # The app's in-app updater reads these releases (tag "car-radio-v<versionName>", APK attached).
 #
 # Needs one repository secret: CAR_RADIO_KEYSTORE = the signing keystore, base64-encoded.
 # Optional: CAR_RADIO_KEYSTORE_PASSWORD and CAR_RADIO_KEY_ALIAS (default "android" / "androiddebugkey").
-name: Car Radio release
+name: CC Radio release
 
 on:
   push:
@@ -82,4 +82,4 @@ jobs:
           # Release notes: the commit message, without the trailer lines.
           git log -1 --format=%B | grep -v -E '^(Co-Authored-By|Claude-Session|Signed-off-by):' > notes.txt
           gh release create "car-radio-v$name" "car-radio-$name.apk" \
-            --target "$GITHUB_SHA" --title "Car Radio $name" --notes-file notes.txt
+            --target "$GITHUB_SHA" --title "CC Radio $name" --notes-file notes.txt

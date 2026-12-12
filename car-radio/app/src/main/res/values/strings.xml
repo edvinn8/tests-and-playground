@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Car Radio</string>
+    <string name="app_name">CC Radio</string>
     <string name="tab_favorites">★ My stations</string>
     <string name="tab_browse">Serbia</string>
     <string name="previous">Previous station</string>
@@ -46,24 +46,24 @@
     <string name="update_downloading">Downloading… %1$d%%</string>
     <string name="update_installing">Installing…</string>
     <string name="update_auto">Check twice a day and notify me</string>
-    <string name="update_allow_install">Allow Car Radio to install apps, then tap the button again.</string>
+    <string name="update_allow_install">Allow CC Radio to install apps, then tap the button again.</string>
     <string name="update_check_failed">Could not check: %1$s</string>
     <string name="update_failed">Update failed: %1$s</string>
     <string name="update_cancelled">Install cancelled.</string>
     <string name="update_installed">Update installed.</string>
     <string name="update_hint">New versions come from the project\'s GitHub releases. Android asks you to confirm each install.</string>
-    <string name="update_dialog_title">Car Radio %1$s is available</string>
+    <string name="update_dialog_title">CC Radio %1$s is available</string>
     <string name="update_dialog_no_notes">A new version is ready to install.</string>
     <string name="update_now">Update</string>
     <string name="update_install_now">Install</string>
     <string name="update_later">Later</string>
-    <string name="update_dialog_allow">Allow Car Radio to install apps, then come back and tap Update.</string>
+    <string name="update_dialog_allow">Allow CC Radio to install apps, then come back and tap Update.</string>
     <string name="update_channel">App updates</string>
-    <string name="update_notification_title">Car Radio %1$s is available</string>
+    <string name="update_notification_title">CC Radio %1$s is available</string>
     <string name="update_notification_text">Tap to download and install.</string>
     <string name="settings_developer_section">Developer</string>
     <string name="settings_debugger">Button debugger</string>
-    <string name="settings_version">Car Radio %1$s</string>
+    <string name="settings_version">CC Radio %1$s</string>
     <string name="volume_title">Volume</string>
     <string name="volume_mute">Mute</string>
     <string name="volume_unmute">Unmute</string>

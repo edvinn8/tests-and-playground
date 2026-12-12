@@ -325,7 +325,7 @@ final class Updater {
         if (info == null || !app.getPackageName().equals(info.packageName)) {
             //noinspection ResultOfMethodCallIgnored
             file.delete();
-            throw new IOException("the file is not a Car Radio app");
+            throw new IOException("the file is not a CC Radio app");
         }
         prefs.edit().putString("downloaded", release.version).apply();
     }

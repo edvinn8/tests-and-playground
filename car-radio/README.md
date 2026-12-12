@@ -1,4 +1,4 @@
-# Car Radio (POC)
+# CC Radio
 
 A small native Android internet radio meant for an Android car head unit (multimedia device).
 
@@ -43,7 +43,7 @@ Requires Android 6.0 or newer (Media3's minimum).
 
 1. Get `app-debug.apk` onto the head unit: download it there in Chrome, or put it in Dropbox / on a USB stick.
 2. Open it from the file manager or Chrome's downloads. Android asks once to allow installs from that source.
-3. Open **Car Radio**, tap **Serbia**, pick a station.
+3. Open **CC Radio**, tap **Serbia**, pick a station.
 
 On Samsung phones (One UI 6+), **Auto Blocker** blocks APKs from outside the Play Store:
 turn it off in Settings → Security and privacy → Auto Blocker, install, then turn it back on.

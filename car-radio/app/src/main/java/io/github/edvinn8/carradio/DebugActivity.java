@@ -126,7 +126,7 @@ public class DebugActivity extends Activity {
     }
 
     private String exportText() {
-        StringBuilder sb = new StringBuilder("Car Radio button log\n")
+        StringBuilder sb = new StringBuilder("CC Radio button log\n")
                 .append(deviceInfo()).append("\n\n");
         for (ButtonLog.Entry e : ButtonLog.snapshot()) sb.append(e).append('\n');
         return sb.toString();
@@ -149,7 +149,7 @@ public class DebugActivity extends Activity {
     private void share() {
         Intent send = new Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, "Car Radio button log")
+                .putExtra(Intent.EXTRA_SUBJECT, "CC Radio button log")
                 .putExtra(Intent.EXTRA_TEXT, exportText());
         startActivity(Intent.createChooser(send, getString(R.string.debug_share)));
     }
