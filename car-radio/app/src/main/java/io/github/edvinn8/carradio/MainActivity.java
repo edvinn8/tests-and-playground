@@ -2,6 +2,9 @@ package io.github.edvinn8.carradio;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.provider.Settings;
+import android.text.method.ScrollingMovementMethod;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
@@ -56,6 +59,8 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity implements Updater.Listener {
     /** Opening the app checks for updates when the last check is older than this. */
     private static final long CHECK_ON_OPEN_MS = 6 * 60 * 60 * 1000L;
+    private AlertDialog updateDialog;
+    private boolean resumed;
 
     private enum Tab { FAVORITES, BROWSE }
 
@@ -210,6 +215,7 @@ public class MainActivity extends Activity implements Updater.Listener {
         if (!loadingBrowse) browseList = store.getCachedBrowseList();
         refreshList();
 
+        resumed = true;
         Updater updater = Updater.get(this);
         updater.addListener(this);
         if (updater.getState() == Updater.State.IDLE
@@ -219,18 +225,94 @@ public class MainActivity extends Activity implements Updater.Listener {
         onUpdaterChanged();
     }
 
-    /** Shows a dot on the settings buttons while a newer version is available. */
+    /**
+     * A dot on the settings buttons while a newer version is available, and a pop-up the first
+     * time the app sees that version (until "Later").
+     */
     @Override
     public void onUpdaterChanged() {
-        int visibility = Updater.get(this).getAvailable() != null ? View.VISIBLE : View.GONE;
+        Updater updater = Updater.get(this);
+        Updater.Release available = updater.getAvailable();
+        int visibility = available != null ? View.VISIBLE : View.GONE;
         findViewById(R.id.settings_update_dot).setVisibility(visibility);
         findViewById(R.id.night_settings_update_dot).setVisibility(visibility);
+
+        if (updateDialog != null && updateDialog.isShowing()) {
+            bindUpdateDialog();
+        } else if (resumed && available != null && !updater.isDismissed(available)
+                && updater.getState() == Updater.State.IDLE) {
+            showUpdateDialog(available);
+        }
+    }
+
+    private void showUpdateDialog(Updater.Release release) {
+        Updater updater = Updater.get(this);
+        View body = LayoutInflater.from(this).inflate(R.layout.dialog_update, null);
+        TextView notes = body.findViewById(R.id.update_dialog_notes);
+        String text = release.notes.trim();
+        notes.setText(text.isEmpty() ? getString(R.string.update_dialog_no_notes) : text);
+        notes.setMovementMethod(new ScrollingMovementMethod());
+
+        updateDialog = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(getString(R.string.update_dialog_title, release.version))
+                .setView(body)
+                .setPositiveButton(R.string.update_now, null) // set below, so the tap keeps the dialog open
+                .setNegativeButton(R.string.update_later, (d, which) -> updater.dismiss(release))
+                .setOnCancelListener(d -> updater.dismiss(release))
+                .create();
+        updateDialog.setOnShowListener(d -> {
+            updateDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+                if (!updater.canInstall()) {
+                    // Android 8+: allow "install unknown apps" for this app once.
+                    TextView status = updateDialog.findViewById(R.id.update_dialog_status);
+                    status.setText(R.string.update_dialog_allow);
+                    status.setVisibility(View.VISIBLE);
+                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:" + getPackageName())));
+                    return;
+                }
+                updater.downloadAndInstallAsync(release);
+            });
+            bindUpdateDialog();
+        });
+        updateDialog.show();
+    }
+
+    /** Shows download progress and errors in the open pop-up. */
+    private void bindUpdateDialog() {
+        Updater updater = Updater.get(this);
+        Updater.Release release = updater.getAvailable();
+        if (release == null) {
+            updateDialog.dismiss();
+            return;
+        }
+        Updater.State state = updater.getState();
+        TextView status = updateDialog.findViewById(R.id.update_dialog_status);
+        ProgressBar bar = updateDialog.findViewById(R.id.update_dialog_progress);
+        Button update = updateDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (status == null || bar == null || update == null) return;
+
+        String message = null;
+        if (state == Updater.State.DOWNLOADING) {
+            message = getString(R.string.update_downloading, updater.getProgress());
+        } else if (state == Updater.State.INSTALLING) {
+            message = getString(R.string.update_installing);
+        } else if (updater.getMessage() != null) {
+            message = updater.getMessage();
+        }
+        if (message != null) status.setText(message);
+        status.setVisibility(message != null || status.length() > 0 ? View.VISIBLE : View.GONE);
+        bar.setVisibility(state == Updater.State.DOWNLOADING ? View.VISIBLE : View.GONE);
+        bar.setProgress(updater.getProgress());
+        update.setEnabled(state == Updater.State.IDLE);
+        update.setText(updater.isDownloaded(release) ? R.string.update_install_now : R.string.update_now);
     }
 
     @Override
     protected void onPause() {
         volumePanel.hide();
         mainHandler.removeCallbacks(nightCheck);
+        resumed = false;
         Updater.get(this).removeListener(this);
         super.onPause();
     }
@@ -244,6 +326,7 @@ public class MainActivity extends Activity implements Updater.Listener {
 
     @Override
     protected void onDestroy() {
+        if (updateDialog != null) updateDialog.dismiss();
         background.shutdownNow();
         super.onDestroy();
     }

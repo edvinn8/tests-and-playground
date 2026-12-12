@@ -52,6 +52,12 @@
     <string name="update_cancelled">Install cancelled.</string>
     <string name="update_installed">Update installed.</string>
     <string name="update_hint">New versions come from the project\'s GitHub releases. Android asks you to confirm each install.</string>
+    <string name="update_dialog_title">Car Radio %1$s is available</string>
+    <string name="update_dialog_no_notes">A new version is ready to install.</string>
+    <string name="update_now">Update</string>
+    <string name="update_install_now">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_dialog_allow">Allow Car Radio to install apps, then come back and tap Update.</string>
     <string name="update_channel">App updates</string>
     <string name="update_notification_title">Car Radio %1$s is available</string>
     <string name="update_notification_text">Tap to download and install.</string>

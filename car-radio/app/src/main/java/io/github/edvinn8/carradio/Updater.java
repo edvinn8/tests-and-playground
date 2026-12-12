@@ -129,6 +129,11 @@ final class Updater {
         return apkFile(release).length() > 0 && release.version.equals(prefs.getString("downloaded", null));
     }
 
+    /** "Later" in the update pop-up: do not pop up again for this version (the dot stays). */
+    void dismiss(Release release) { prefs.edit().putString("dismissed", release.version).apply(); }
+
+    boolean isDismissed(Release release) { return release.version.equals(prefs.getString("dismissed", null)); }
+
     boolean isAutoCheck() { return prefs.getBoolean("auto", true); }
 
     void setAutoCheck(boolean auto) {
