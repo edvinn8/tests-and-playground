@@ -39,6 +39,13 @@ The steering-wheel buttons then switch between them.</string>
     <string name="settings_sun_default">Calculated for Belgrade. Allow location for your own area.</string>
     <string name="settings_sun_use_location">Use my location</string>
     <string name="settings_night_hint">On some head units the system dark theme switches with the headlights. Sunrise and sunset are calculated on the device, no internet needed. In the automatic modes the moon button still works until the next automatic switch.</string>
+    <string name="settings_car_section">Car</string>
+    <string name="settings_car_start">Open CC Radio when the car starts</string>
+    <string name="settings_car_autoplay">Play the last station when it opens with the car</string>
+    <string name="settings_car_permission">Allow opening at start-up</string>
+    <string name="settings_car_needs_permission">Android allows this only with “Display over other apps”. Tap the button and turn it on for CC Radio. Without it, the last station plays in the background instead.</string>
+    <string name="settings_car_ready">Ready. Some head units also have their own auto-start list in their settings: add CC Radio there too.</string>
+    <string name="settings_car_hint">The button debugger also logs start-up, shutdown, ignition, screen and network events, and keeps them across restarts, to show what the head unit does when the car is turned off and on.</string>
     <string name="settings_colors_section">Colours</string>
     <string name="settings_color_background">Background</string>
     <string name="settings_color_accent">Accent</string>

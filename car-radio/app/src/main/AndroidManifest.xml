@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- "Start with the car": Android 10+ lets an app open its screen at start-up only with this. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Many radio streams are still plain http://, so cleartext traffic is allowed. -->
     <application
@@ -63,6 +65,31 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- "Start with the car", and start-up/ignition events for the button debugger. -->
+        <receiver
+            android:name=".CarStart$Receiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.ACTION_SHUTDOWN" />
+                <action android:name="android.intent.action.ACC_ON" />
+                <action android:name="android.intent.action.ACC_OFF" />
+                <action android:name="com.microntek.acc_on" />
+                <action android:name="com.microntek.acc_off" />
+                <action android:name="com.microntek.bootcheck" />
+                <action android:name="com.fyt.boot.ACCON" />
+                <action android:name="com.fyt.boot.ACCOFF" />
+                <action android:name="com.syu.ms.acc_on" />
+                <action android:name="com.syu.ms.acc_off" />
+                <action android:name="autochips.intent.action.QB_POWERON" />
+                <action android:name="autochips.intent.action.QB_POWEROFF" />
+                <action android:name="com.cayboy.action.ACC_ON" />
+                <action android:name="com.cayboy.action.ACC_OFF" />
             </intent-filter>
         </receiver>
 

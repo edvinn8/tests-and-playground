@@ -297,6 +297,42 @@
             <TextView
                 style="@style/SettingsSection"
                 android:layout_marginTop="32dp"
+                android:text="@string/settings_car_section" />
+
+            <CheckBox
+                android:id="@+id/settings_car_start"
+                style="@style/SettingsRadio"
+                android:text="@string/settings_car_start" />
+
+            <CheckBox
+                android:id="@+id/settings_car_autoplay"
+                style="@style/SettingsRadio"
+                android:text="@string/settings_car_autoplay" />
+
+            <Button
+                android:id="@+id/settings_car_permission"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_pill_muted"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="@string/settings_car_permission"
+                android:textAllCaps="false"
+                android:textColor="@android:color/white"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/settings_car_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp" />
+
+            <TextView
+                style="@style/SettingsSection"
+                android:layout_marginTop="32dp"
                 android:text="@string/settings_updates_section" />
 
             <TextView

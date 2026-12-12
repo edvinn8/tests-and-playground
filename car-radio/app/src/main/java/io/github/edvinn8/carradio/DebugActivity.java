@@ -48,6 +48,7 @@ public class DebugActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_debug);
         AppColors.get(this).apply(this);
+        ButtonLog.loadPersisted(this);
 
         ((TextView) findViewById(R.id.device_info)).setText(deviceInfo());
         lastView = findViewById(R.id.last_event);
@@ -62,6 +63,7 @@ public class DebugActivity extends Activity {
 
         findViewById(R.id.clear).setOnClickListener(v -> {
             ButtonLog.clear();
+            ButtonLog.clearPersisted(this);
             reload();
         });
         findViewById(R.id.save).setOnClickListener(v -> save());

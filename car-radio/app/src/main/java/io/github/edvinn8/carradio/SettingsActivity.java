@@ -47,6 +47,9 @@ public class SettingsActivity extends Activity implements Updater.Listener {
     private ProgressBar updateProgress;
     private Button updateButton;
     private AppColors colors;
+    private CheckBox carStart, carAutoplay;
+    private View carPermission;
+    private TextView carHint;
 
     /** Background presets: the dashboard's page and side-menu shades first, then a few others. */
     private static final int[] BACKGROUNDS = {
@@ -114,6 +117,20 @@ public class SettingsActivity extends Activity implements Updater.Listener {
             if (checked) askForNotifications();
         });
 
+        carStart = findViewById(R.id.settings_car_start);
+        carAutoplay = findViewById(R.id.settings_car_autoplay);
+        carPermission = findViewById(R.id.settings_car_permission);
+        carHint = findViewById(R.id.settings_car_hint);
+        carStart.setChecked(CarStart.isEnabled(this));
+        carAutoplay.setChecked(CarStart.isAutoplay(this));
+        carStart.setOnCheckedChangeListener((button, checked) -> {
+            CarStart.setEnabled(this, checked);
+            updateCarInfo();
+            if (checked && !CarStart.canOpenScreen(this)) askToOpenAtStartUp();
+        });
+        carAutoplay.setOnCheckedChangeListener((button, checked) -> CarStart.setAutoplay(this, checked));
+        carPermission.setOnClickListener(v -> askToOpenAtStartUp());
+
         findViewById(R.id.settings_debugger).setOnClickListener(
                 v -> startActivity(new Intent(this, DebugActivity.class)));
         ((TextView) findViewById(R.id.settings_version)).setText(
@@ -130,6 +147,7 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         nightMode.refreshLocation();
         updateSunInfo();
         updateStationRows();
+        updateCarInfo();
         updater.addListener(this);
         updater.cancelNotification();
         if (updater.getState() == Updater.State.IDLE
@@ -192,6 +210,21 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         if (background) AppColors.setBackground(this, color);
         else AppColors.setAccent(this, color);
         recreate();
+    }
+
+    private void updateCarInfo() {
+        boolean on = CarStart.isEnabled(this);
+        boolean allowed = CarStart.canOpenScreen(this);
+        carAutoplay.setEnabled(on);
+        carPermission.setVisibility(on && !allowed ? View.VISIBLE : View.GONE);
+        String status = on ? getString(allowed ? R.string.settings_car_ready : R.string.settings_car_needs_permission) + "\n\n" : "";
+        carHint.setText(status + getString(R.string.settings_car_hint));
+    }
+
+    /** Opens Android's "Display over other apps" page for CC Radio. */
+    private void askToOpenAtStartUp() {
+        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + getPackageName())));
     }
 
     private void askForNotifications() {

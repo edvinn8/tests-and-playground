@@ -14,7 +14,10 @@ shipped in.
   the unit has its own volume system; see the volume item under UX polish).
 - [ ] Readability: text and buttons are big enough to read and hit at a glance while driving.
 - [ ] Night mode switches at sunset (or by the moon button) and is dim enough in the dark.
-- [ ] Playback comes back after the car is turned off and on again.
+- [ ] Turn on Settings → Car → "Open CC Radio when the car starts" (and allow "Display over other
+  apps"). Turn the car off and on: does the app open and play? Then check the button debugger for
+  POWER lines: does the unit restart (BOOT_COMPLETED) or sleep and wake (screen off/on, ACC)?
+  Share the log so the right signal can be used.
 - [ ] Mobile data: streams hold up while driving; reconnects after a dead spot.
 - [ ] Colours, country tabs, search and hiding stations look right on the unit's screen size.
 
@@ -31,8 +34,6 @@ shipped in.
 - Station logos in the night screen's edge zones.
 
 ## Later
-- Start automatically when the car starts (boot receiver), if the head unit allows it.
-- Resume the last station automatically on start (setting).
 - Map extra steering-wheel buttons (use the button debugger to see what the car sends), e.g.
   long-press next = next favorite, mode button = toggle night.
 - Sleep timer.
@@ -58,3 +59,5 @@ shipped in.
 - 0.11 – Country tabs (Serbia, Hungary, UK by default; Settings → Countries), search (saved
   lists first, then the whole directory online), long-press menu to favorite or hide a station,
   Settings → Hidden stations to unhide.
+- 0.12 – Start with the car (Settings → Car): opens on start-up or ignition-on and plays the last
+  station; the button debugger logs power, ignition, screen and network events across restarts.

@@ -76,6 +76,8 @@ public class MainActivity extends Activity implements Updater.Listener {
     private AlertDialog updateDialog;
     private AppColors colors;
     private boolean resumed;
+    /** Opened by "start with the car": play the last station once the player is connected. */
+    private boolean autoplayPending;
 
     /** The favorites tab; the other tabs are keyed by country code. */
     private static final String TAB_FAVORITES = "favorites";
@@ -217,9 +219,34 @@ public class MainActivity extends Activity implements Updater.Listener {
         findViewById(R.id.open_settings).setOnClickListener(v -> openSettings());
         findViewById(R.id.night_settings).setOnClickListener(v -> openSettings());
 
+        autoplayPending = isStartedByCar(getIntent());
         updateCountries();
         showTab(store.getFavorites().isEmpty() && !countries.isEmpty() ? countries.get(0).code : TAB_FAVORITES);
         updateNowPlaying();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (isStartedByCar(intent)) {
+            autoplayPending = true;
+            maybeAutoplay();
+        }
+    }
+
+    private static boolean isStartedByCar(Intent intent) {
+        return intent != null && intent.getBooleanExtra(CarStart.EXTRA_STARTED_BY_CAR, false);
+    }
+
+    /** After "start with the car" opened the app: play the last station, if that is turned on. */
+    private void maybeAutoplay() {
+        if (!autoplayPending || controller == null) return;
+        autoplayPending = false;
+        getIntent().removeExtra(CarStart.EXTRA_STARTED_BY_CAR); // Not again after a rotation.
+        if (!CarStart.isAutoplay(this) || controller.getPlayWhenReady()) return;
+        ButtonLog.addPersistent(this, ButtonLog.SRC_POWER, "start with the car: playing the last station");
+        togglePlayStop();
     }
 
     @Override
@@ -241,6 +268,7 @@ public class MainActivity extends Activity implements Updater.Listener {
                 }
             });
             updateNowPlaying();
+            maybeAutoplay();
         }, mainExecutor);
     }
 

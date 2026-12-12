@@ -1,5 +1,6 @@
 package io.github.edvinn8.carradio;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,8 +10,15 @@ import android.view.KeyEvent;
 
 import androidx.media3.common.Player;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -21,7 +29,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * In-memory log of every button press and remote command the app sees, from any path:
  * key events on our screens, media-button events and player commands reaching the
- * MediaSession, and vendor broadcasts some head units send. Shown on the hidden
+ * MediaSession, vendor broadcasts some head units send, and power events (start-up, shutdown,
+ * screen on/off, ignition, network) that are also saved across restarts. Shown on the hidden
  * debug screen (bug button in the top bar) so you can see what the car sends.
  */
 public final class ButtonLog {
@@ -34,6 +43,15 @@ public final class ButtonLog {
     public static final String SRC_SESSION = "SESSION";
     public static final String SRC_BROADCAST = "BROADCAST";
     public static final String SRC_MOTION = "MOTION";
+    /** Start-up, shutdown, screen, ignition and network events: kept across restarts. */
+    public static final String SRC_POWER = "POWER";
+
+    private static final String POWER_FILE = "power_log.txt";
+    private static final int MAX_POWER_LINES = 300;
+    /** Entries saved before this process started come from the file; newer ones are in memory. */
+    private static final long PROCESS_START = System.currentTimeMillis();
+    private static final Object POWER_LOCK = new Object();
+    private static boolean persistedLoaded;
 
     public static final class Entry {
         public final long time;
@@ -73,6 +91,82 @@ public final class ButtonLog {
         main.post(() -> {
             for (Listener l : listeners) l.onEntry(entry);
         });
+    }
+
+    /**
+     * Logs and also appends to a file, so events around a restart of the head unit (shutdown,
+     * start-up, sleep, wake) can still be read afterwards in the button debugger.
+     */
+    public static void addPersistent(Context context, String source, String text) {
+        add(source, text);
+        File file = new File(context.getApplicationContext().getFilesDir(), POWER_FILE);
+        synchronized (POWER_LOCK) {
+            try {
+                if (file.length() > 64 * 1024) trim(file);
+                try (FileOutputStream out = new FileOutputStream(file, true)) {
+                    String line = System.currentTimeMillis() + "\t" + source + "\t"
+                            + text.replace('\n', ' ').replace('\t', ' ') + "\n";
+                    out.write(line.getBytes(StandardCharsets.UTF_8));
+                }
+            } catch (IOException e) {
+                Log.w(TAG, "Could not save power log", e);
+            }
+        }
+    }
+
+    /** Adds the saved events from before this process started (once). */
+    public static void loadPersisted(Context context) {
+        synchronized (entries) {
+            if (persistedLoaded) return;
+            persistedLoaded = true;
+        }
+        List<Entry> saved = new ArrayList<>();
+        File file = new File(context.getApplicationContext().getFilesDir(), POWER_FILE);
+        for (String line : readLines(file)) {
+            String[] parts = line.split("\t", 3);
+            if (parts.length < 3) continue;
+            try {
+                long time = Long.parseLong(parts[0]);
+                if (time < PROCESS_START) saved.add(new Entry(time, parts[1], parts[2]));
+            } catch (NumberFormatException ignored) {
+                // A damaged line: skip it.
+            }
+        }
+        synchronized (entries) {
+            entries.addAll(0, saved);
+            while (entries.size() > MAX_ENTRIES) entries.remove(0);
+        }
+    }
+
+    public static void clearPersisted(Context context) {
+        synchronized (POWER_LOCK) {
+            //noinspection ResultOfMethodCallIgnored
+            new File(context.getApplicationContext().getFilesDir(), POWER_FILE).delete();
+        }
+    }
+
+    private static void trim(File file) throws IOException {
+        List<String> lines = readLines(file);
+        StringBuilder kept = new StringBuilder();
+        for (int i = Math.max(0, lines.size() - MAX_POWER_LINES / 2); i < lines.size(); i++) {
+            kept.append(lines.get(i)).append('\n');
+        }
+        try (FileOutputStream out = new FileOutputStream(file, false)) {
+            out.write(kept.toString().getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    private static List<String> readLines(File file) {
+        List<String> lines = new ArrayList<>();
+        if (!file.exists()) return lines;
+        try (BufferedReader in = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = in.readLine()) != null) lines.add(line);
+        } catch (IOException e) {
+            Log.w(TAG, "Could not read power log", e);
+        }
+        return lines;
     }
 
     /** Oldest first. */
