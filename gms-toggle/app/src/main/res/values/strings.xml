@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">GMS Toggle</string>
+    <string name="label">Google Play services</string>
+    <string name="state_on">ON</string>
+    <string name="state_off">OFF</string>
+    <string name="state_mixed">PARTLY ON</string>
+    <string name="state_missing">NOT INSTALLED</string>
+    <string name="turn_on">Turn ON</string>
+    <string name="turn_off">Turn OFF</string>
+    <string name="switching_on">Switching on…</string>
+    <string name="switching_off">Switching off…</string>
+    <string name="note_off">Google Maps, YouTube and the Play Store need it ON.</string>
+    <string name="note_on">Turn it off to free memory and CPU when you don\'t need Google apps.</string>
+    <string name="note_busy">If SuperSU asks, allow GMS Toggle.</string>
+    <string name="ram">Free RAM: %1$s</string>
+    <string name="ram_change">Free RAM: %1$s → %2$s</string>
+
+    <string name="error_no_su">Root not found: there is no su on this device.</string>
+    <string name="error_denied">Root access was denied. Allow GMS Toggle in SuperSU and try again.</string>
+    <string name="error_timeout">Root did not answer within 30 seconds. Is a SuperSU prompt waiting on the screen?</string>
+    <string name="error_failed">The command failed (exit %1$d): %2$s</string>
+    <string name="error_not_changed">The command ran, but Google Play services did not change state.</string>
+    <string name="error_unexpected">Something went wrong: %1$s</string>
+    <string name="error_busy">Already switching, one moment.</string>
+
+    <string name="widget_label">Play services</string>
+    <string name="widget_busy">…</string>
+    <string name="widget_mixed">PART</string>
+    <string name="widget_missing">N/A</string>
+    <string name="widget_description">Google Play services on or off, tap to switch</string>
+</resources>

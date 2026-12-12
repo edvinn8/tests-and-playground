@@ -1,0 +1,4 @@
+<resources>
+    <!-- Landscape (the head unit): status beside the button. Portrait: above it. -->
+    <integer name="main_orientation">0</integer>
+</resources>
