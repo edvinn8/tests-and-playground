@@ -35,6 +35,8 @@ final class Countries {
             new Country("DE", "Germany"),
             new Country("IT", "Italy"),
             new Country("GR", "Greece"),
+            new Country("ES", "Spain"),
+            new Country("FR", "France"),
             new Country("US", "USA"),
     };
 

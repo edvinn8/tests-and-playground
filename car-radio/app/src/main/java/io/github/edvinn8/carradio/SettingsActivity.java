@@ -2,7 +2,6 @@ package io.github.edvinn8.carradio;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -348,23 +347,21 @@ public class SettingsActivity extends Activity implements Updater.Listener {
     /** Turns country lists on or off; the main screen shows a tab for each one that is on. */
     private void chooseCountries() {
         Countries.Country[] all = Countries.ALL;
-        String[] names = new String[all.length];
-        boolean[] checked = new boolean[all.length];
+        CheckBox[] boxes = new CheckBox[all.length];
+        AppDialog dialog = new AppDialog(this).title(getString(R.string.settings_countries),
+                getString(R.string.countries_subtitle));
         for (int i = 0; i < all.length; i++) {
-            names[i] = all[i].name;
-            checked[i] = Countries.isEnabled(this, all[i].code);
+            boxes[i] = dialog.check(all[i].name, Countries.isEnabled(this, all[i].code));
         }
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(R.string.settings_countries)
-                .setMultiChoiceItems(names, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    List<String> codes = new ArrayList<>();
-                    for (int i = 0; i < all.length; i++) if (checked[i]) codes.add(all[i].code);
-                    Countries.setEnabled(this, codes);
-                    updateStationRows();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        dialog.secondary(getString(android.R.string.cancel), v -> dialog.dismiss());
+        dialog.primary(getString(R.string.countries_save), v -> {
+            List<String> codes = new ArrayList<>();
+            for (int i = 0; i < all.length; i++) if (boxes[i].isChecked()) codes.add(all[i].code);
+            Countries.setEnabled(this, codes);
+            updateStationRows();
+            dialog.dismiss();
+        });
+        dialog.show();
     }
 
     private void updateStationsInfo() {

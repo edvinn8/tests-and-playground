@@ -49,6 +49,7 @@ The steering-wheel buttons then switch between them.</string>
     <string name="settings_colors_section">Colours</string>
     <string name="settings_color_background">Background</string>
     <string name="settings_color_accent">Accent</string>
+    <string name="color_subtitle">Drag the sliders or type a hex code.</string>
     <string name="settings_colors_reset">Reset to dashboard colours</string>
     <string name="settings_color_custom">Custom colour</string>
     <string name="color_pick_background">Background colour</string>
@@ -62,6 +63,8 @@ The steering-wheel buttons then switch between them.</string>
     <string name="settings_stations_info">%1$s: %2$d stations · updated %3$s</string>
     <string name="settings_stations_country_never">%1$s: not downloaded yet</string>
     <string name="settings_countries">Countries</string>
+    <string name="countries_subtitle">Each one gets a tab on the main screen.</string>
+    <string name="countries_save">Save</string>
     <string name="settings_countries_none">No countries: only My stations and search.</string>
     <string name="settings_hidden">Hidden stations</string>
     <string name="settings_hidden_none">None</string>
@@ -95,6 +98,7 @@ The steering-wheel buttons then switch between them.</string>
     <string name="update_installed">Update installed.</string>
     <string name="update_hint">New versions come from the project\'s GitHub releases. Android asks you to confirm each install.</string>
     <string name="update_dialog_title">CC Radio %1$s is available</string>
+    <string name="update_dialog_subtitle">You have %1$s. What\'s new:</string>
     <string name="update_dialog_no_notes">A new version is ready to install.</string>
     <string name="update_now">Update</string>
     <string name="update_install_now">Install</string>

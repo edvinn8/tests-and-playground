@@ -2,9 +2,7 @@ package io.github.edvinn8.carradio;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.provider.Settings;
-import android.text.method.ScrollingMovementMethod;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
@@ -75,7 +73,8 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity implements Updater.Listener {
     /** Opening the app checks for updates when the last check is older than this. */
     private static final long CHECK_ON_OPEN_MS = 6 * 60 * 60 * 1000L;
-    private AlertDialog updateDialog;
+    private AppDialog updateDialog;
+    private Button updateButton;
     private AppColors colors;
     private boolean resumed;
     /** Opened by "start with the car": play the last station once the player is connected. */
@@ -330,32 +329,34 @@ public class MainActivity extends Activity implements Updater.Listener {
         TextView notes = body.findViewById(R.id.update_dialog_notes);
         String text = release.notes.trim();
         notes.setText(text.isEmpty() ? getString(R.string.update_dialog_no_notes) : text);
-        notes.setMovementMethod(new ScrollingMovementMethod());
 
-        updateDialog = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(getString(R.string.update_dialog_title, release.version))
-                .setView(body)
-                .setPositiveButton(R.string.update_now, null) // set below, so the tap keeps the dialog open
-                .setNegativeButton(R.string.update_later, (d, which) -> updater.dismiss(release))
-                .setOnCancelListener(d -> updater.dismiss(release))
-                .create();
-        updateDialog.setOnShowListener(d -> {
-            updateDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-                if (!updater.canInstall()) {
-                    // Android 8+: allow "install unknown apps" for this app once.
-                    TextView status = updateDialog.findViewById(R.id.update_dialog_status);
-                    status.setText(R.string.update_dialog_allow);
-                    status.setVisibility(View.VISIBLE);
-                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                            Uri.parse("package:" + getPackageName())));
-                    return;
-                }
-                updater.downloadAndInstallAsync(release);
-            });
-            bindUpdateDialog();
+        updateDialog = new AppDialog(this)
+                .title(getString(R.string.update_dialog_title, release.version),
+                        getString(R.string.update_dialog_subtitle, updater.currentVersion()))
+                .icon(R.mipmap.ic_launcher)
+                .view(body)
+                .onCancel(() -> updater.dismiss(release));
+        updateDialog.secondary(getString(R.string.update_later), v -> {
+            updater.dismiss(release);
+            updateDialog.dismiss();
+        });
+        // The update button keeps the pop-up open to show the download.
+        updateButton = updateDialog.primary(getString(R.string.update_now), v -> {
+            if (!updater.canInstall()) {
+                // Android 8+: allow "install unknown apps" for this app once.
+                TextView status = updateDialog.find(R.id.update_dialog_status);
+                status.setText(R.string.update_dialog_allow);
+                status.setVisibility(View.VISIBLE);
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            updater.downloadAndInstallAsync(release);
         });
         updateDialog.show();
-        colors.applyTo(body);
+        ((ProgressBar) updateDialog.find(R.id.update_dialog_progress))
+                .setProgressTintList(android.content.res.ColorStateList.valueOf(colors.accent));
+        bindUpdateDialog();
     }
 
     /** Shows download progress and errors in the open pop-up. */
@@ -367,9 +368,9 @@ public class MainActivity extends Activity implements Updater.Listener {
             return;
         }
         Updater.State state = updater.getState();
-        TextView status = updateDialog.findViewById(R.id.update_dialog_status);
-        ProgressBar bar = updateDialog.findViewById(R.id.update_dialog_progress);
-        Button update = updateDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        TextView status = updateDialog.find(R.id.update_dialog_status);
+        ProgressBar bar = updateDialog.find(R.id.update_dialog_progress);
+        Button update = updateButton;
         if (status == null || bar == null || update == null) return;
 
         String message = null;
@@ -888,21 +889,18 @@ public class MainActivity extends Activity implements Updater.Listener {
 
     private void showStationMenu(Station station) {
         boolean favorite = store.getFavoriteIds().contains(station.id);
-        String[] items = {
-                getString(favorite ? R.string.menu_unfavorite : R.string.menu_favorite),
-                getString(R.string.menu_hide),
-        };
-        new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(station.name)
-                .setItems(items, (dialog, which) -> {
-                    if (which == 0) {
-                        store.toggleFavorite(station);
-                    } else {
-                        // Hidden right away; if it is playing, it keeps playing.
-                        store.hide(station);
-                        Toast.makeText(this, getString(R.string.hidden_toast, station.name),
-                                Toast.LENGTH_LONG).show();
-                    }
+        new AppDialog(this)
+                .station(station)
+                .row(favorite ? R.drawable.ic_star : R.drawable.ic_star_border,
+                        getString(favorite ? R.string.menu_unfavorite : R.string.menu_favorite), true, () -> {
+                            store.toggleFavorite(station);
+                            refreshList();
+                            updateNowPlaying();
+                        })
+                .row(R.drawable.ic_hide, getString(R.string.menu_hide), false, () -> {
+                    // Hidden right away; if it is playing, it keeps playing.
+                    store.hide(station);
+                    Toast.makeText(this, getString(R.string.hidden_toast, station.name), Toast.LENGTH_LONG).show();
                     refreshList();
                     updateNowPlaying();
                 })

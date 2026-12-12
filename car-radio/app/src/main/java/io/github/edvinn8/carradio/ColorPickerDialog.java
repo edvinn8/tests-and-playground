@@ -1,7 +1,7 @@
 package io.github.edvinn8.carradio;
 
-import android.app.AlertDialog;
-import android.content.Context;
+import android.app.Activity;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
@@ -23,19 +23,21 @@ final class ColorPickerDialog {
         void onPicked(int color);
     }
 
-    private final Context context;
+    private final Activity context;
+    private final int accent;
     private final float[] hsv = new float[3];
     private View preview;
     private SeekBar hue, saturation, brightness;
     private EditText hex;
     private boolean updating;
 
-    private ColorPickerDialog(Context context, int initial) {
+    private ColorPickerDialog(Activity context, int initial) {
         this.context = context;
+        accent = AppColors.get(context).accent;
         Color.colorToHSV(initial, hsv);
     }
 
-    static void show(Context context, int titleRes, int initial, OnPicked onPicked) {
+    static void show(Activity context, int titleRes, int initial, OnPicked onPicked) {
         new ColorPickerDialog(context, initial).build(titleRes, onPicked);
     }
 
@@ -43,8 +45,8 @@ final class ColorPickerDialog {
         float dp = context.getResources().getDisplayMetrics().density;
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (24 * dp);
-        root.setPadding(pad, (int) (12 * dp), pad, 0);
+        int pad = (int) (20 * dp);
+        root.setPadding(pad, (int) (8 * dp), pad, 0);
 
         preview = new View(context);
         root.addView(preview, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (56 * dp)));
@@ -58,6 +60,8 @@ final class ColorPickerDialog {
         hex.setImeOptions(EditorInfo.IME_ACTION_DONE);
         hex.setTextSize(18);
         hex.setTextColor(Color.WHITE);
+        hex.setHintTextColor(context.getColor(R.color.text_secondary));
+        hex.setBackgroundTintList(ColorStateList.valueOf(accent));
         hex.setHint("#22D3EE");
         hex.setGravity(Gravity.CENTER_HORIZONTAL);
         hex.setContentDescription(context.getString(R.string.color_hex));
@@ -83,12 +87,15 @@ final class ColorPickerDialog {
         root.addView(hex, hexParams);
 
         refresh(true);
-        new AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle(titleRes)
-                .setView(root)
-                .setPositiveButton(R.string.color_use, (d, w) -> onPicked.onPicked(current()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        AppDialog dialog = new AppDialog(context)
+                .title(context.getString(titleRes), context.getString(R.string.color_subtitle))
+                .view(root);
+        dialog.secondary(context.getString(android.R.string.cancel), v -> dialog.dismiss());
+        dialog.primary(context.getString(R.string.color_use), v -> {
+            dialog.dismiss();
+            onPicked.onPicked(current());
+        });
+        dialog.show();
     }
 
     private SeekBar slider(LinearLayout root, int labelRes, int max) {
@@ -104,6 +111,8 @@ final class ColorPickerDialog {
 
         SeekBar bar = new SeekBar(context);
         bar.setMax(max);
+        bar.setProgressTintList(ColorStateList.valueOf(accent));
+        bar.setThumbTintList(ColorStateList.valueOf(accent));
         bar.setMinimumHeight((int) (48 * dp));
         bar.setContentDescription(context.getString(labelRes));
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {

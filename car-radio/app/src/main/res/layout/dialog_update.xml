@@ -4,17 +4,15 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingStart="24dp"
+    android:paddingStart="20dp"
     android:paddingTop="8dp"
-    android:paddingEnd="24dp">
+    android:paddingEnd="20dp">
 
     <TextView
         android:id="@+id/update_dialog_notes"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:lineSpacingExtra="3dp"
-        android:maxLines="8"
-        android:scrollbars="vertical"
         android:textColor="@android:color/white"
         android:textSize="17sp" />
 

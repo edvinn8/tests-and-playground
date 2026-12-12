@@ -2,7 +2,7 @@
 
 A small native Android internet radio meant for an Android car head unit (multimedia device).
 
-- **Stations:** a tab per country (Serbia, Hungary and UK by default; Settings → Countries) with
+- **Stations:** a tab per country (Serbia, Hungary and UK by default; Settings → Countries, 17 to choose from) with
   its most-listened stations, loaded from the free
   [radio-browser.info](https://www.radio-browser.info) directory and cached for offline start-up.
 - **Search:** the magnifier searches your lists first, then the whole directory online.
