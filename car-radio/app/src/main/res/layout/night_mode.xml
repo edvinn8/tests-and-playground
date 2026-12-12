@@ -59,20 +59,16 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <Button
-                android:id="@+id/night_stations"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_pill_night"
-                android:drawableStart="@drawable/ic_list"
-                android:drawablePadding="10dp"
-                android:drawableTint="@color/night_text_secondary"
-                android:paddingStart="16dp"
-                android:paddingEnd="18dp"
-                android:text="@string/night_stations"
-                android:textAllCaps="false"
-                android:textColor="@color/night_text_secondary"
-                android:textSize="16sp" />
+            <ImageButton
+                android:id="@+id/night_volume"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/volume_title"
+                android:padding="15dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_volume"
+                android:tint="@color/night_text_secondary" />
 
             <TextView
                 android:id="@+id/night_status"
@@ -87,15 +83,16 @@
                 android:textColor="@color/night_text_secondary"
                 android:textSize="15sp" />
 
+            <!-- Back to the day screen (with the station list). -->
             <ImageButton
-                android:id="@+id/night_volume"
+                android:id="@+id/night_day"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/volume_title"
-                android:padding="15dp"
+                android:contentDescription="@string/day_mode"
+                android:padding="14dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_volume"
+                android:src="@drawable/ic_sun"
                 android:tint="@color/night_text_secondary" />
 
             <!-- The dot marks an available app update. -->

@@ -219,8 +219,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         nightPlayStop.setOnClickListener(v -> togglePlayStop());
         nowStar.setOnClickListener(v -> toggleCurrentFavorite());
         findViewById(R.id.night_toggle).setOnClickListener(v -> setNightByUser(true));
-        // "Stations" in night mode: back to the day screen with its list.
-        findViewById(R.id.night_stations).setOnClickListener(v -> setNightByUser(false));
+        // Sun in night mode: back to the day screen with its list.
+        findViewById(R.id.night_day).setOnClickListener(v -> setNightByUser(false));
         findViewById(R.id.open_settings).setOnClickListener(v -> openSettings());
         findViewById(R.id.night_settings).setOnClickListener(v -> openSettings());
 

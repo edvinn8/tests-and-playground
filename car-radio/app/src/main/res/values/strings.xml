@@ -123,7 +123,7 @@ The steering-wheel buttons then switch between them.</string>
     <string name="state_reconnecting">RECONNECTING…</string>
     <string name="state_stopped">STOPPED</string>
     <string name="night_mode">Night mode</string>
-    <string name="night_stations">Stations</string>
+    <string name="day_mode">Day view</string>
     <string name="station_position">Station %1$d of %2$d</string>
     <string name="debug_title">Button debugger</string>
     <string name="debug_hint">Press any steering-wheel, head-unit or Bluetooth button.\nEvery way a press can reach the app is logged here, even while this screen is closed.</string>
