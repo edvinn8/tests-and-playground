@@ -5,6 +5,19 @@ shipped in.
 
 ## Next up
 
+### Car test checklist (head unit, 0.11)
+- [ ] Install: the app installs on the head unit and in-app updates work there.
+- [ ] Steering-wheel buttons: in Settings → Developer → button debugger, press next, previous,
+  mode, volume and the long presses; photograph the log so the buttons can be mapped.
+- [ ] Next/previous on the wheel switch stations in the current list.
+- [ ] Volume: the app's volume popup and the car's knob/buttons change the same volume (if not,
+  the unit has its own volume system; see the volume item under UX polish).
+- [ ] Readability: text and buttons are big enough to read and hit at a glance while driving.
+- [ ] Night mode switches at sunset (or by the moon button) and is dim enough in the dark.
+- [ ] Playback comes back after the car is turned off and on again.
+- [ ] Mobile data: streams hold up while driving; reconnects after a dead spot.
+- [ ] Colours, country tabs, search and hiding stations look right on the unit's screen size.
+
 ### Updates follow-ups
 - If the phone hotspot shares an IP with many users, GitHub's anonymous API limit (60/hour) can
   block checks; fall back to the releases Atom feed if that happens.
