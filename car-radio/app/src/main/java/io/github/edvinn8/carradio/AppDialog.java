@@ -120,6 +120,17 @@ final class AppDialog {
 
     /** A big check row (accent tick) for choosing several items. */
     CheckBox check(CharSequence text, boolean checked) {
+        CheckBox box = newCheck(text, checked);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart((int) (12 * dp));
+        lp.setMarginEnd((int) (12 * dp));
+        body.addView(box, lp);
+        return box;
+    }
+
+    /** A check row styled like {@link #check}, not yet added anywhere. */
+    CheckBox newCheck(CharSequence text, boolean checked) {
         CheckBox box = new CheckBox(activity);
         box.setText(text);
         box.setChecked(checked);
@@ -129,12 +140,21 @@ final class AppDialog {
         box.setPadding((int) (12 * dp), 0, 0, 0);
         box.setButtonTintList(ColorStateList.valueOf(colors.accent));
         box.setBackground(ripple());
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMarginStart((int) (12 * dp));
-        lp.setMarginEnd((int) (12 * dp));
-        body.addView(box, lp);
         return box;
+    }
+
+    /** A round icon button for rows, e.g. move up / down. */
+    android.widget.ImageButton iconButton(int iconRes, CharSequence description, View.OnClickListener listener) {
+        android.widget.ImageButton button = new android.widget.ImageButton(activity);
+        button.setImageResource(iconRes);
+        button.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        button.setBackground(ripple());
+        button.setContentDescription(description);
+        int pad = (int) (12 * dp);
+        button.setPadding(pad, pad, pad, pad);
+        button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        button.setOnClickListener(listener);
+        return button;
     }
 
     /** Any view as (part of) the body; it is recoloured to the palette as it is added. */

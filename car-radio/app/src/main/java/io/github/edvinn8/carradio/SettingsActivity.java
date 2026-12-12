@@ -25,7 +25,9 @@ import androidx.annotation.NonNull;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Settings: automatic day/night switching, station list, updates and developer tools. */
 public class SettingsActivity extends Activity implements Updater.Listener {
@@ -348,24 +350,67 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         updateStationsInfo();
     }
 
-    /** Turns country lists on or off; the main screen shows a tab for each one that is on. */
+    /**
+     * Turns country lists on or off and orders them: the main screen shows a tab for each one
+     * that is on, in this order. Arrows move a country up or down.
+     */
     private void chooseCountries() {
-        Countries.Country[] all = Countries.ALL;
-        CheckBox[] boxes = new CheckBox[all.length];
+        List<Countries.Country> order = Countries.allInOrder(this);
+        Set<String> on = new HashSet<>();
+        for (Countries.Country c : Countries.enabled(this)) on.add(c.code);
         AppDialog dialog = new AppDialog(this).title(getString(R.string.settings_countries),
                 getString(R.string.countries_subtitle));
-        for (int i = 0; i < all.length; i++) {
-            boxes[i] = dialog.check(all[i].name, Countries.isEnabled(this, all[i].code));
-        }
+        LinearLayout rows = new LinearLayout(this);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        dialog.view(rows);
+        renderCountries(dialog, rows, order, on);
         dialog.secondary(getString(android.R.string.cancel), v -> dialog.dismiss());
         dialog.primary(getString(R.string.countries_save), v -> {
             List<String> codes = new ArrayList<>();
-            for (int i = 0; i < all.length; i++) if (boxes[i].isChecked()) codes.add(all[i].code);
+            for (Countries.Country c : order) if (on.contains(c.code)) codes.add(c.code);
             Countries.setEnabled(this, codes);
             updateStationRows();
             dialog.dismiss();
         });
         dialog.show();
+    }
+
+    private void renderCountries(AppDialog dialog, LinearLayout rows, List<Countries.Country> order, Set<String> on) {
+        rows.removeAllViews();
+        float dp = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < order.size(); i++) {
+            Countries.Country country = order.get(i);
+            int index = i;
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding((int) (12 * dp), 0, (int) (8 * dp), 0);
+
+            CheckBox box = dialog.newCheck(country.name, on.contains(country.code));
+            box.setOnCheckedChangeListener((b, checked) -> {
+                if (checked) on.add(country.code);
+                else on.remove(country.code);
+            });
+            row.addView(box, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+
+            int size = (int) (48 * dp);
+            View up = dialog.iconButton(R.drawable.ic_arrow_up, getString(R.string.countries_up, country.name), v -> {
+                order.add(index - 1, order.remove(index));
+                renderCountries(dialog, rows, order, on);
+            });
+            View down = dialog.iconButton(R.drawable.ic_arrow_down, getString(R.string.countries_down, country.name), v -> {
+                order.add(index + 1, order.remove(index));
+                renderCountries(dialog, rows, order, on);
+            });
+            up.setEnabled(i > 0);
+            up.setAlpha(i > 0 ? 1f : 0.25f);
+            down.setEnabled(i < order.size() - 1);
+            down.setAlpha(i < order.size() - 1 ? 1f : 0.25f);
+            row.addView(up, new LinearLayout.LayoutParams(size, size));
+            row.addView(down, new LinearLayout.LayoutParams(size, size));
+            rows.addView(row, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
     }
 
     private void updateStationsInfo() {

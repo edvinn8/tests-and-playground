@@ -874,7 +874,7 @@ public class MainActivity extends Activity implements Updater.Listener {
     /** While dragging, the list follows the finger instead of scrolling. */
     private boolean onListTouch(MotionEvent event) {
         touchY = event.getY();
-        if (dragId == null) return false;
+        if (dragId == null) return onListSwipe(event);
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
                 dragOver(event.getY());
@@ -882,15 +882,78 @@ public class MainActivity extends Activity implements Updater.Listener {
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 // Let the list end its own press state; it saw the long press, not this ending.
-                MotionEvent cancel = MotionEvent.obtain(event);
-                cancel.setAction(MotionEvent.ACTION_CANCEL);
-                listView.onTouchEvent(cancel);
-                cancel.recycle();
+                cancelListTouch(event);
                 endDrag(event.getActionMasked() == MotionEvent.ACTION_UP);
                 return true;
             default:
                 return true;
         }
+    }
+
+    // ---- Swiping between tabs ---------------------------------------------------------------
+
+    private float swipeDownX, swipeDownY;
+    private boolean swipeTracking, swiping;
+
+    /**
+     * A sideways swipe on the list switches tabs: left goes to the next one (My stations →
+     * Serbia → Hungary …), right to the previous one. Up and down still scroll the list.
+     */
+    private boolean onListSwipe(MotionEvent event) {
+        float dp = getResources().getDisplayMetrics().density;
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                swipeDownX = event.getX();
+                swipeDownY = event.getY();
+                swipeTracking = !searching;
+                swiping = false;
+                return false;
+            case MotionEvent.ACTION_MOVE:
+                if (swiping) return true;
+                if (!swipeTracking) return false;
+                float dx = Math.abs(event.getX() - swipeDownX);
+                float dy = Math.abs(event.getY() - swipeDownY);
+                if (dx > 24 * dp && dx > 2 * dy) {
+                    // Sideways: a swipe, not a tap, long press or scroll.
+                    swiping = true;
+                    cancelListTouch(event);
+                    return true;
+                }
+                if (dy > 16 * dp) swipeTracking = false; // Scrolling up or down.
+                return false;
+            case MotionEvent.ACTION_UP:
+                if (!swiping) return false;
+                swiping = false;
+                float moved = event.getX() - swipeDownX;
+                if (Math.abs(moved) > 64 * dp) switchTab(moved < 0 ? 1 : -1);
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                boolean was = swiping;
+                swiping = false;
+                return was;
+            default:
+                return swiping;
+        }
+    }
+
+    private void cancelListTouch(MotionEvent event) {
+        MotionEvent cancel = MotionEvent.obtain(event);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        listView.onTouchEvent(cancel);
+        cancel.recycle();
+    }
+
+    /** Next (+1) or previous (-1) tab, with a short slide; nothing past the first or last. */
+    private void switchTab(int direction) {
+        List<String> order = new ArrayList<>();
+        order.add(TAB_FAVORITES);
+        for (Countries.Country c : countries) order.add(c.code);
+        int next = order.indexOf(tab) + direction;
+        if (next < 0 || next >= order.size()) return;
+        showTab(order.get(next));
+        listView.setTranslationX(direction * listView.getWidth() * 0.3f);
+        listView.setAlpha(0.3f);
+        listView.animate().translationX(0).alpha(1).setDuration(180).start();
     }
 
     /** Moves the dragged station to the row under the finger. */

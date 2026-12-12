@@ -66,7 +66,9 @@ The steering-wheel buttons then switch between them.</string>
     <string name="settings_stations_info">%1$s: %2$d stations · updated %3$s</string>
     <string name="settings_stations_country_never">%1$s: not downloaded yet</string>
     <string name="settings_countries">Countries</string>
-    <string name="countries_subtitle">Each one gets a tab on the main screen.</string>
+    <string name="countries_subtitle">Each one gets a tab on the main screen, in this order. Use the arrows to move them.</string>
+    <string name="countries_up">Move %1$s up</string>
+    <string name="countries_down">Move %1$s down</string>
     <string name="countries_save">Save</string>
     <string name="settings_countries_none">No countries: only My stations and search.</string>
     <string name="settings_hidden">Hidden stations</string>

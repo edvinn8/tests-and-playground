@@ -46,12 +46,22 @@ final class Countries {
 
     private Countries() {}
 
+    /** The countries turned on, in the order chosen in Settings (the order of the tabs). */
     static List<Country> enabled(Context context) {
         String saved = prefs(context).getString(KEY_ENABLED, DEFAULT_ENABLED);
-        List<String> codes = new ArrayList<>();
-        if (!TextUtils.isEmpty(saved)) for (String c : saved.split(",")) codes.add(c);
         List<Country> list = new ArrayList<>();
-        for (Country c : ALL) if (codes.contains(c.code)) list.add(c);
+        if (TextUtils.isEmpty(saved)) return list;
+        for (String code : saved.split(",")) {
+            Country c = find(code);
+            if (c != null && !list.contains(c)) list.add(c);
+        }
+        return list;
+    }
+
+    /** All countries: the ones turned on first, in their order, then the rest. */
+    static List<Country> allInOrder(Context context) {
+        List<Country> list = enabled(context);
+        for (Country c : ALL) if (!list.contains(c)) list.add(c);
         return list;
     }
 
@@ -60,6 +70,7 @@ final class Countries {
         return false;
     }
 
+    /** The countries to turn on, in tab order. */
     static void setEnabled(Context context, List<String> codes) {
         prefs(context).edit().putString(KEY_ENABLED, TextUtils.join(",", codes)).apply();
     }
