@@ -280,6 +280,17 @@ public class MainActivity extends Activity implements Updater.Listener {
         }, mainExecutor);
     }
 
+    /**
+     * Shows or hides the volume buttons. Hidden ones keep their space (INVISIBLE, not GONE),
+     * so the night status stays centred and the other buttons don't move.
+     */
+    private void updateVolumeButtons() {
+        int visibility = DisplayPrefs.showVolume(this) ? View.VISIBLE : View.INVISIBLE;
+        findViewById(R.id.open_volume).setVisibility(visibility);
+        findViewById(R.id.night_volume).setVisibility(visibility);
+        if (visibility != View.VISIBLE) volumePanel.hide();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -296,6 +307,7 @@ public class MainActivity extends Activity implements Updater.Listener {
         updateCountries();
         refreshList();
         updateNowPlaying(); // e.g. the country line turned on or off
+        updateVolumeButtons();
 
         resumed = true;
         Updater updater = Updater.get(this);

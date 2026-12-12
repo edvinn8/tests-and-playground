@@ -124,6 +124,9 @@ public class SettingsActivity extends Activity implements Updater.Listener {
         CheckBox showCountry = findViewById(R.id.settings_show_country);
         showCountry.setChecked(DisplayPrefs.showCountry(this));
         showCountry.setOnCheckedChangeListener((button, checked) -> DisplayPrefs.setShowCountry(this, checked));
+        CheckBox showVolume = findViewById(R.id.settings_show_volume);
+        showVolume.setChecked(DisplayPrefs.showVolume(this));
+        showVolume.setOnCheckedChangeListener((button, checked) -> DisplayPrefs.setShowVolume(this, checked));
 
         carStart = findViewById(R.id.settings_car_start);
         carAutoplay = findViewById(R.id.settings_car_autoplay);
