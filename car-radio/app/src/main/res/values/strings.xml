@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">CC Radio</string>
-    <string name="tab_favorites">★ My stations</string>
+    <string name="tab_favorites">♥&#xFE0E; My stations</string>
     <string name="previous">Previous station</string>
     <string name="next">Next station</string>
     <string name="play">Play</string>
@@ -9,7 +9,7 @@
     <string name="unfavorite">Remove from my stations</string>
     <string name="nothing_playing">Pick a station</string>
     <string name="empty_favorites">No stations yet.
-Play a station and tap ☆ next to its name, or long-press one in a list.
+Play a station and tap ♡ next to its name, or long-press one in a list.
 The steering-wheel buttons then switch between them.</string>
     <string name="search">Search stations</string>
     <string name="search_hint">Search stations</string>

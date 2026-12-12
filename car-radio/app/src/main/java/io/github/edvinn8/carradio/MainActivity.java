@@ -133,7 +133,7 @@ public class MainActivity extends Activity implements Updater.Listener {
     private View tabRow, searchRow;
     private EditText searchInput;
     private ListView listView;
-    private TextView emptyView, nowState, nowStation, nowDetails, nowSong;
+    private TextView emptyView, nowState, nowStation, nowCountry, nowDetails, nowSong;
     private View nowSongBlock;
     private ProgressBar progress;
     private ImageView nowLogo;
@@ -171,6 +171,7 @@ public class MainActivity extends Activity implements Updater.Listener {
         nowLogo = findViewById(R.id.now_logo);
         nowState = findViewById(R.id.now_state);
         nowStation = findViewById(R.id.now_station);
+        nowCountry = findViewById(R.id.now_country);
         nowDetails = findViewById(R.id.now_details);
         nowSongBlock = findViewById(R.id.now_song_block);
         nowSong = findViewById(R.id.now_song);
@@ -494,6 +495,41 @@ public class MainActivity extends Activity implements Updater.Listener {
         updateNowPlaying();
     }
 
+    private String countryLineId;
+    private String countryLineText = "";
+
+    /** "🇭🇺  Hungary" for the playing station, or "" if its country is not known. */
+    private String countryLine(String id) {
+        if (id.equals(countryLineId)) return countryLineText;
+        Station station = findStation(id);
+        String code = station != null ? station.country : "";
+        if (code.isEmpty()) {
+            // Saved before stations carried their country: the country list it is in tells.
+            for (Map.Entry<String, List<Station>> e : countryLists.entrySet()) {
+                for (Station s : e.getValue()) if (s.id.equals(id)) code = e.getKey();
+            }
+        }
+        String text = "";
+        if (code.length() == 2) {
+            code = code.toUpperCase(Locale.ROOT);
+            Countries.Country known = Countries.find(code);
+            String name = known != null ? known.name
+                    : new Locale("", code).getDisplayCountry(Locale.ENGLISH);
+            text = flag(code) + "  " + name;
+        }
+        // Remember only a known country; an unknown one may become known once the lists load.
+        countryLineId = text.isEmpty() ? null : id;
+        countryLineText = text;
+        return text;
+    }
+
+    /** The flag emoji for a two-letter country code. */
+    private static String flag(String code) {
+        int first = 0x1F1E6 + code.charAt(0) - 'A';
+        int second = 0x1F1E6 + code.charAt(1) - 'A';
+        return new String(Character.toChars(first)) + new String(Character.toChars(second));
+    }
+
     /** The full Station for a playing item, from whichever list it came from. */
     private Station findStation(String id) {
         for (Station s : store.getFavorites()) if (s.id.equals(id)) return s;
@@ -545,13 +581,16 @@ public class MainActivity extends Activity implements Updater.Listener {
         nowState.setBackgroundResource(live ? R.drawable.bg_pill_live : R.drawable.bg_pill_muted);
         colors.applyTo(nowState);
         nowState.setTextColor(live ? colors.accent : getColor(R.color.text_secondary));
+        String country = item == null ? "" : countryLine(item.mediaId);
+        nowCountry.setText(country);
+        nowCountry.setVisibility(country.isEmpty() ? View.GONE : View.VISIBLE);
         nowDetails.setText(details);
         nowSong.setText(song);
         nowSongBlock.setVisibility(song == null ? View.GONE : View.VISIBLE);
         playStop.setImageResource(playing ? R.drawable.ic_stop : R.drawable.ic_play);
         playStop.setContentDescription(getString(playing ? R.string.stop : R.string.play));
         boolean favorite = item != null && store.getFavoriteIds().contains(item.mediaId);
-        nowStar.setImageResource(favorite ? R.drawable.ic_star : R.drawable.ic_star_border);
+        nowStar.setImageResource(favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
         nowStar.setContentDescription(getString(favorite ? R.string.unfavorite : R.string.favorite));
         nowStar.setVisibility(item == null ? View.INVISIBLE : View.VISIBLE);
 
@@ -891,8 +930,8 @@ public class MainActivity extends Activity implements Updater.Listener {
         boolean favorite = store.getFavoriteIds().contains(station.id);
         new AppDialog(this)
                 .station(station)
-                .row(favorite ? R.drawable.ic_star : R.drawable.ic_star_border,
-                        getString(favorite ? R.string.menu_unfavorite : R.string.menu_favorite), true, () -> {
+                .row(favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border,
+                        getString(favorite ? R.string.menu_unfavorite : R.string.menu_favorite), 0, () -> {
                             store.toggleFavorite(station);
                             refreshList();
                             updateNowPlaying();
@@ -1086,7 +1125,7 @@ public class MainActivity extends Activity implements Updater.Listener {
             star.setVisibility(showStar ? View.VISIBLE : View.GONE);
             if (showStar) {
                 boolean favorite = favoriteIds.contains(station.id);
-                star.setImageResource(favorite ? R.drawable.ic_star : R.drawable.ic_star_border);
+                star.setImageResource(favorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
                 star.setContentDescription(getString(favorite ? R.string.unfavorite : R.string.favorite));
                 star.setOnClickListener(v -> {
                     store.toggleFavorite(station);

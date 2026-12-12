@@ -64,6 +64,17 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/now_country"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@android:color/white"
+                    android:textSize="17sp"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/now_details"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -165,7 +176,7 @@
                 android:contentDescription="@string/favorite"
                 android:padding="10dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_star_border" />
+                android:src="@drawable/ic_favorite_border" />
 
             <ImageButton
                 android:id="@+id/prev"

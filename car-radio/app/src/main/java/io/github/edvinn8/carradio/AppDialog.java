@@ -82,6 +82,11 @@ final class AppDialog {
 
     /** A big tappable row: icon and text. It closes the dialog, then runs the action. */
     AppDialog row(int iconRes, CharSequence text, boolean accentIcon, Runnable action) {
+        return row(iconRes, text, accentIcon ? colors.accent : Color.WHITE, action);
+    }
+
+    /** As above, with the icon tinted in the given colour, or in its own colours if 0. */
+    AppDialog row(int iconRes, CharSequence text, int iconTint, Runnable action) {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -97,7 +102,7 @@ final class AppDialog {
 
         ImageView icon = new ImageView(activity);
         icon.setImageResource(iconRes);
-        icon.setImageTintList(ColorStateList.valueOf(accentIcon ? colors.accent : Color.WHITE));
+        if (iconTint != 0) icon.setImageTintList(ColorStateList.valueOf(iconTint));
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams((int) (28 * dp), (int) (28 * dp));
         iconParams.setMarginEnd((int) (20 * dp));

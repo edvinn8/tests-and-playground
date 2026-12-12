@@ -53,5 +53,5 @@
         android:focusable="false"
         android:padding="20dp"
         android:scaleType="centerInside"
-        android:src="@drawable/ic_star_border" />
+        android:src="@drawable/ic_favorite_border" />
 </LinearLayout>

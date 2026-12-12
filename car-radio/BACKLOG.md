@@ -63,3 +63,4 @@ shipped in.
   station; the button debugger logs power, ignition, screen and network events across restarts.
 - 0.13 – Reorder My stations: long-press, drag, drop (the steering-wheel order follows).
 - 0.14 – App-styled pop-ups (station menu, countries, colour picker, update); Spain and France.
+- 0.15 – Modern sun/moon icons, heart for favorites, flag and country under the playing station.
