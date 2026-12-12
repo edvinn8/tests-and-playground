@@ -502,10 +502,7 @@ public class MainActivity extends Activity implements Updater.Listener {
         MediaItem item = controller == null ? null : controller.getCurrentMediaItem();
         Station station = item == null ? null : findStation(item.mediaId);
         if (station == null) return;
-        int cover = StationArt.nextCover(this, station);
-        Toast.makeText(this, cover == StationArt.COVER_ONLINE ? R.string.cover_online
-                : cover == StationArt.COVER_INITIALS ? R.string.cover_initials : R.string.cover_generic,
-                Toast.LENGTH_SHORT).show();
+        StationArt.nextCover(this, station);
         logoId = ""; // Load again with the new choice.
         updateLogos(item);
         adapter.notifyDataSetChanged();

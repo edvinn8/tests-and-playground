@@ -49,9 +49,6 @@ The steering-wheel buttons then switch between them.</string>
     <string name="settings_now_playing_section">Now playing</string>
     <string name="settings_show_country">Show the country with its flag under the station name</string>
     <string name="settings_cover_hint">Tip: tap a station\'s cover to switch it between its logo, its initials and a radio picture.</string>
-    <string name="cover_online">Cover: station logo</string>
-    <string name="cover_initials">Cover: initials</string>
-    <string name="cover_generic">Cover: radio picture</string>
     <string name="settings_colors_section">Colours</string>
     <string name="settings_color_background">Background</string>
     <string name="settings_color_accent">Accent</string>
