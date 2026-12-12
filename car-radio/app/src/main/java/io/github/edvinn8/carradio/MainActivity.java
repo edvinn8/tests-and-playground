@@ -578,9 +578,9 @@ public class MainActivity extends Activity {
             details.setText(station.details());
             details.setVisibility(station.details().isEmpty() ? View.GONE : View.VISIBLE);
 
-            // Stars only in Favorites: there they show what is marked and let you unmark several in a
-            // row. Unmarked rows stay (hollow star) until the list reloads, so rows do not jump under
-            // your finger and a mistake can be undone. Stations are favorited from the now-playing star.
+            // Stars only in Favorites: they show what is marked, and tapping one removes the station
+            // from the list right away (playback is not affected). Stations are favorited from the
+            // now-playing star.
             boolean showStar = tab == Tab.FAVORITES;
             star.setVisibility(showStar ? View.VISIBLE : View.GONE);
             if (showStar) {
@@ -589,8 +589,7 @@ public class MainActivity extends Activity {
                 star.setContentDescription(getString(favorite ? R.string.unfavorite : R.string.favorite));
                 star.setOnClickListener(v -> {
                     store.toggleFavorite(station);
-                    favoriteIds = store.getFavoriteIds();
-                    notifyDataSetChanged();
+                    refreshList();
                     updateNowPlaying();
                 });
             }
