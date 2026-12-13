@@ -66,3 +66,5 @@ shipped in.
 - 0.15 – Modern sun/moon icons, heart for favorites, flag and country under the playing station.
 - 0.16 – Country line can be turned off (Settings → Now playing); tap the cover to switch logo / initials / radio picture; night status centred.
 - 0.17 – Swipe the station list sideways to switch tabs; reorder countries in Settings → Countries.
+- 0.18 – Settings → Now playing → "Show the volume buttons" (the head unit's volume is separate); hidden buttons keep their space.
+- 0.19 – Station frequency on the instrument cluster (Settings → Dashboard; long-press a station to set its frequency); hidden CAN debug screen (text on the cluster: no result).
