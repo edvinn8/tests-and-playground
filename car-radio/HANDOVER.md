@@ -46,7 +46,7 @@ Android only installs an update over the app if it's signed with the **same key*
   from the cloud container**. It's the standard debug format: alias `androiddebugkey`, the usual
   debug password.
 - Certificate SHA-256:
-  `93:FD:29:41:71:6E:B6:BD:3C:01:09:7C:ED:30:9E:93:22:B3:DA:98:65:F0:DD:38:0B:F1:EC:27:B8:0C:C2:37`.
+  `93:FD:29:41:71:6E:B6:BD:3C:01:09:7C:ED:30:9E:93:22:B3:DA:98:65:F0:DD:38:0B:BF:1E:C2:7B:80:C2:37`.
 - The user received it base64-encoded on 2026-12-11 (`car-radio-signing-key.base64.txt`), was
   asked to keep it in a password manager, and stored it as the repo secret `CAR_RADIO_KEYSTORE`.
 - **The cloud container goes away. The user's saved copy is the only one left, because GitHub
